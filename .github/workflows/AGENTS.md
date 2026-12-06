@@ -39,7 +39,7 @@ caller of a central reusable in `lufox-digital/typo3-ci-workflows` or
 - Functional tests enabled against MySQL
 - Coverage upload to Codecov (`CODECOV_TOKEN` secret)
 
-The reusable runs CGL (preceded by the changelog fragment check,
+The reusable runs CGL (followed by the changelog fragment check,
 `composer ci:test:changelog`), PHPStan, unit, fuzz, functional, and JS
 tests; the PHPat architecture rules run inside PHPStan.
 
