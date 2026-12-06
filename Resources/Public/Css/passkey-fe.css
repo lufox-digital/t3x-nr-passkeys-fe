@@ -8,11 +8,10 @@
  *
  * BEM-based styles for passkey plugin components.
  * All classes use the .nr-passkeys-fe- prefix.
- * Colours: no brand colour. Primary, text, surface and border colours follow
- * the site's Bootstrap 5 variables (--bs-primary, --bs-body-color,
- * --bs-body-bg, --bs-border-color and related), also with
- * data-bs-theme="dark" on the root element, so text and surface always come
- * from the same theme. Without Bootstrap the light defaults apply.
+ * Colours: no brand colour. The accent (buttons, active tab, focus ring,
+ * icons) follows the site's Bootstrap 5 primary (--bs-primary, default
+ * #0D6EFD). Text, surfaces and borders are fixed light values, so the
+ * plugins stay light on a dark site.
  * Override any --nr-passkeys-fe-* variable to restyle the plugins.
  * Font: system fonts only.
  */
@@ -25,19 +24,12 @@
   --nr-passkeys-fe-primary: var(--bs-primary, #0D6EFD);
   --nr-passkeys-fe-primary-hover: #0B5ED7;
   --nr-passkeys-fe-primary-focus: rgba(13, 110, 253, 0.25);
-  --nr-passkeys-fe-primary-text: var(--nr-passkeys-fe-primary);
-  --nr-passkeys-fe-text: var(--bs-body-color, #212529);
-  --nr-passkeys-fe-text-light: var(--bs-secondary-color, rgba(33, 37, 41, 0.75));
-  --nr-passkeys-fe-text-muted: var(--bs-secondary-color, #495057);
-  --nr-passkeys-fe-placeholder: var(--bs-secondary-color, #757575);
-  --nr-passkeys-fe-bg: var(--bs-body-bg, #fff);
-  --nr-passkeys-fe-grey: var(--bs-border-color, #CCCDCC);
-  --nr-passkeys-fe-grey-light: var(--bs-tertiary-bg, #f5f5f5);
-  --nr-passkeys-fe-border: var(--bs-border-color, #dee2e6);
-  --nr-passkeys-fe-banner-bg: var(--bs-info-bg-subtle, #cff4fc);
-  --nr-passkeys-fe-banner-border: var(--bs-info-border-subtle, #9eeaf9);
-  --nr-passkeys-fe-banner-required-bg: var(--bs-warning-bg-subtle, #fff3cd);
-  --nr-passkeys-fe-banner-required-border: var(--bs-warning-border-subtle, #ffecb5);
+  --nr-passkeys-fe-text: #212529;
+  --nr-passkeys-fe-text-light: #5C636A;
+  --nr-passkeys-fe-placeholder: #6C757D;
+  --nr-passkeys-fe-grey: #CCCDCC;
+  --nr-passkeys-fe-grey-light: #f5f5f5;
+  --nr-passkeys-fe-border: #dee2e6;
   --nr-passkeys-fe-error: #842029;
   --nr-passkeys-fe-error-bg: #f8d7da;
   --nr-passkeys-fe-error-border: #f5c2c7;
@@ -57,13 +49,6 @@
     --nr-passkeys-fe-primary-hover: color-mix(in srgb, var(--nr-passkeys-fe-primary) 85%, #000);
     --nr-passkeys-fe-primary-focus: color-mix(in srgb, var(--nr-passkeys-fe-primary) 25%, transparent);
   }
-
-  /* Primary colour as text (active tab, link hover) on a Bootstrap dark
-     page: tinted 40 % towards white, as Bootstrap's own dark link colour,
-     so it keeps 4.5:1 on the dark surface. */
-  :root[data-bs-theme="dark"] {
-    --nr-passkeys-fe-primary-text: color-mix(in srgb, var(--nr-passkeys-fe-primary) 60%, #fff);
-  }
 }
 
 /* ============================================================
@@ -74,7 +59,7 @@
   max-width: 420px;
   font-family: var(--nr-passkeys-fe-font);
   color: var(--nr-passkeys-fe-text);
-  background: var(--nr-passkeys-fe-bg);
+  background: #fff;
   border: 1px solid var(--nr-passkeys-fe-border);
   border-radius: var(--nr-passkeys-fe-radius);
   overflow: hidden;
@@ -118,7 +103,7 @@
 }
 
 .nr-passkeys-fe-tab--active {
-  color: var(--nr-passkeys-fe-primary-text);
+  color: var(--nr-passkeys-fe-primary);
   border-bottom-color: var(--nr-passkeys-fe-primary);
   font-weight: 600;
 }
@@ -297,7 +282,7 @@
 }
 
 .nr-passkeys-fe-link:hover {
-  color: var(--nr-passkeys-fe-primary-text);
+  color: var(--nr-passkeys-fe-primary);
   text-decoration: underline;
 }
 
@@ -337,7 +322,7 @@
   font-size: 1rem;
   line-height: 1.5;
   color: var(--nr-passkeys-fe-text);
-  background-color: var(--nr-passkeys-fe-bg);
+  background-color: #fff;
   border: 1px solid var(--nr-passkeys-fe-grey);
   border-radius: var(--nr-passkeys-fe-radius-sm);
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
@@ -419,7 +404,7 @@
   font-size: 1rem;
   line-height: 1.5;
   color: var(--nr-passkeys-fe-text);
-  background-color: var(--nr-passkeys-fe-bg);
+  background-color: #fff;
   border: 1px solid var(--nr-passkeys-fe-grey);
   border-radius: var(--nr-passkeys-fe-radius-sm);
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
@@ -562,6 +547,7 @@
 }
 
 .nr-passkeys-fe-management__row:hover {
+  color: var(--nr-passkeys-fe-text);
   background-color: var(--nr-passkeys-fe-grey-light);
 }
 
@@ -596,6 +582,7 @@
   border: 1px solid var(--nr-passkeys-fe-border);
   border-radius: var(--nr-passkeys-fe-radius);
   padding: 1rem 1.25rem;
+  color: var(--nr-passkeys-fe-text);
   background-color: var(--nr-passkeys-fe-grey-light);
 }
 
@@ -649,7 +636,7 @@
 }
 
 .nr-passkeys-fe-enrollment__description {
-  color: var(--nr-passkeys-fe-text-muted);
+  color: #495057;
   margin-bottom: 1.5rem;
 }
 
@@ -739,7 +726,7 @@
   font-family: monospace;
   font-size: 0.9rem;
   letter-spacing: 0.05em;
-  color: var(--nr-passkeys-fe-text);
+  color: #212529;
 }
 
 .nr-passkeys-fe-tab:focus-visible {
@@ -767,16 +754,17 @@
   align-items: flex-start;
   gap: 1rem;
   padding: 1rem 1.25rem;
-  background-color: var(--nr-passkeys-fe-banner-bg);
-  border: 1px solid var(--nr-passkeys-fe-banner-border);
+  color: var(--nr-passkeys-fe-text);
+  background-color: #cff4fc;
+  border: 1px solid #9eeaf9;
   border-radius: var(--nr-passkeys-fe-radius);
   margin-bottom: 1rem;
 }
 
 .nr-passkeys-fe-banner--required,
 .nr-passkeys-fe-banner--enforced {
-  background-color: var(--nr-passkeys-fe-banner-required-bg);
-  border-color: var(--nr-passkeys-fe-banner-required-border);
+  background-color: #fff3cd;
+  border-color: #ffecb5;
 }
 
 .nr-passkeys-fe-banner__icon {
@@ -802,7 +790,7 @@
 
 .nr-passkeys-fe-banner__description {
   font-size: 0.9rem;
-  color: var(--nr-passkeys-fe-text-muted);
+  color: #495057;
   margin-bottom: 0.75rem;
 }
 
@@ -824,7 +812,7 @@
 }
 
 .nr-passkeys-fe-banner__dismiss:hover {
-  color: var(--bs-body-color, #495057);
+  color: #495057;
 }
 
 /* ============================================================
