@@ -29,6 +29,7 @@
   --nr-passkeys-fe-text: var(--bs-body-color, #212529);
   --nr-passkeys-fe-text-light: var(--bs-secondary-color, rgba(33, 37, 41, 0.75));
   --nr-passkeys-fe-text-muted: var(--bs-secondary-color, #495057);
+  --nr-passkeys-fe-placeholder: var(--bs-secondary-color, #757575);
   --nr-passkeys-fe-bg: var(--bs-body-bg, #fff);
   --nr-passkeys-fe-grey: var(--bs-border-color, #CCCDCC);
   --nr-passkeys-fe-grey-light: var(--bs-tertiary-bg, #f5f5f5);
@@ -433,6 +434,15 @@
   outline: 2px solid var(--nr-passkeys-fe-primary);
   outline-offset: -2px;
   box-shadow: 0 0 0 0.2rem var(--nr-passkeys-fe-primary-focus);
+}
+
+.nr-passkeys-fe-input::placeholder,
+.nr-passkeys-fe-login__input::placeholder,
+.nr-passkeys-fe-recovery__input::placeholder,
+.nr-passkeys-fe-management__input::placeholder,
+.nr-passkeys-fe-enrollment__input::placeholder {
+  color: var(--nr-passkeys-fe-placeholder);
+  opacity: 1;
 }
 
 .nr-passkeys-fe-login__label,
