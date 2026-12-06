@@ -10,8 +10,18 @@
  * All classes use the .nr-passkeys-fe- prefix.
  * Colours: no brand colour. The accent (buttons, active tab, focus ring,
  * icons) follows the site's Bootstrap 5 primary (--bs-primary, default
- * #0D6EFD). Text, surfaces and borders are fixed light values, so the
- * plugins stay light on a dark site.
+ * #0D6EFD). The login card keeps fixed light text, surfaces and borders,
+ * so it stays light on a dark site.
+ * The management and enrollment plugins (including the enrollment success
+ * message and the recovery codes) take text, surface and border colours
+ * from the site's Bootstrap 5.3 variables (--bs-body-color, --bs-body-bg,
+ * --bs-secondary-color, --bs-tertiary-bg, --bs-border-color), so they
+ * follow data-bs-theme="dark". Each var() falls back to the value used
+ * before, so a site without these variables sees no change. Their warning
+ * and notice boxes keep fixed light colours. A dark site without Bootstrap
+ * sets color: var(--bs-body-color) and those five --bs-* variables on
+ * .nr-passkeys-fe-management and .nr-passkeys-fe-enrollment; these
+ * selectors do not reach the login card.
  * Override any --nr-passkeys-fe-* variable to restyle the plugins.
  * Font: system fonts only.
  */
@@ -430,6 +440,20 @@
   opacity: 1;
 }
 
+/* The management and enrollment inputs follow the site's Bootstrap
+   colours; the login inputs above keep their fixed light values. */
+.nr-passkeys-fe-management__input,
+.nr-passkeys-fe-enrollment__input {
+  color: var(--bs-body-color, var(--nr-passkeys-fe-text));
+  background-color: var(--bs-body-bg, #fff);
+  border-color: var(--bs-border-color, var(--nr-passkeys-fe-grey));
+}
+
+.nr-passkeys-fe-management__input::placeholder,
+.nr-passkeys-fe-enrollment__input::placeholder {
+  color: var(--bs-secondary-color, var(--nr-passkeys-fe-placeholder));
+}
+
 .nr-passkeys-fe-login__label,
 .nr-passkeys-fe-recovery__label,
 .nr-passkeys-fe-enrollment__label {
@@ -512,7 +536,7 @@
   font-weight: 600;
   margin-bottom: 0.5rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--nr-passkeys-fe-border);
+  border-bottom: 1px solid var(--bs-border-color, var(--nr-passkeys-fe-border));
 }
 
 .nr-passkeys-fe-management__subtitle {
@@ -535,20 +559,20 @@
 .nr-passkeys-fe-management__th {
   text-align: left;
   padding: 0.5rem 0.75rem;
-  border-bottom: 2px solid var(--nr-passkeys-fe-border);
+  border-bottom: 2px solid var(--bs-border-color, var(--nr-passkeys-fe-border));
   font-weight: 600;
   white-space: nowrap;
 }
 
 .nr-passkeys-fe-management__td {
   padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--nr-passkeys-fe-border);
+  border-bottom: 1px solid var(--bs-border-color, var(--nr-passkeys-fe-border));
   vertical-align: middle;
 }
 
 .nr-passkeys-fe-management__row:hover {
-  color: var(--nr-passkeys-fe-text);
-  background-color: var(--nr-passkeys-fe-grey-light);
+  color: var(--bs-body-color, var(--nr-passkeys-fe-text));
+  background-color: var(--bs-tertiary-bg, var(--nr-passkeys-fe-grey-light));
 }
 
 .nr-passkeys-fe-management__td--actions {
@@ -573,17 +597,17 @@
 }
 
 .nr-passkeys-fe-management__empty {
-  color: var(--nr-passkeys-fe-text-light);
+  color: var(--bs-secondary-color, var(--nr-passkeys-fe-text-light));
   font-style: italic;
   padding: 1rem 0;
 }
 
 .nr-passkeys-fe-management__register {
-  border: 1px solid var(--nr-passkeys-fe-border);
+  border: 1px solid var(--bs-border-color, var(--nr-passkeys-fe-border));
   border-radius: var(--nr-passkeys-fe-radius);
   padding: 1rem 1.25rem;
-  color: var(--nr-passkeys-fe-text);
-  background-color: var(--nr-passkeys-fe-grey-light);
+  color: var(--bs-body-color, var(--nr-passkeys-fe-text));
+  background-color: var(--bs-tertiary-bg, var(--nr-passkeys-fe-grey-light));
 }
 
 .nr-passkeys-fe-management__register-form {
@@ -605,13 +629,13 @@
 }
 
 .nr-passkeys-fe-management__recovery {
-  border: 1px solid var(--nr-passkeys-fe-border);
+  border: 1px solid var(--bs-border-color, var(--nr-passkeys-fe-border));
   border-radius: var(--nr-passkeys-fe-radius);
   padding: 1rem 1.25rem;
 }
 
 .nr-passkeys-fe-management__recovery-description {
-  color: var(--nr-passkeys-fe-text-light);
+  color: var(--bs-secondary-color, var(--nr-passkeys-fe-text-light));
   font-size: 0.9rem;
   margin-bottom: 0.5rem;
 }
@@ -636,7 +660,7 @@
 }
 
 .nr-passkeys-fe-enrollment__description {
-  color: #495057;
+  color: var(--bs-secondary-color, #495057);
   margin-bottom: 1.5rem;
 }
 
@@ -694,7 +718,7 @@
 
 .nr-passkeys-fe-enrollment-success__message {
   display: block;
-  color: var(--nr-passkeys-fe-text-light);
+  color: var(--bs-secondary-color, var(--nr-passkeys-fe-text-light));
   margin-bottom: 1.5rem;
 }
 
@@ -712,8 +736,8 @@
   gap: 0.5rem;
   margin-bottom: 1.25rem;
   padding: 1rem;
-  background-color: var(--nr-passkeys-fe-grey-light);
-  border: 1px solid var(--nr-passkeys-fe-border);
+  background-color: var(--bs-tertiary-bg, var(--nr-passkeys-fe-grey-light));
+  border: 1px solid var(--bs-border-color, var(--nr-passkeys-fe-border));
   border-radius: var(--nr-passkeys-fe-radius-sm);
 }
 
@@ -726,7 +750,7 @@
   font-family: monospace;
   font-size: 0.9rem;
   letter-spacing: 0.05em;
-  color: #212529;
+  color: var(--bs-body-color, #212529);
 }
 
 .nr-passkeys-fe-tab:focus-visible {
