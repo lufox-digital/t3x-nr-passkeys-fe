@@ -17,9 +17,11 @@
  * from the site's Bootstrap 5.3 variables (--bs-body-color, --bs-body-bg,
  * --bs-secondary-color, --bs-tertiary-bg, --bs-border-color), so they
  * follow data-bs-theme="dark". Each var() falls back to the value used
- * before, so a site without these variables sees no change. A dark site
- * without Bootstrap sets those five --bs-* variables on
- * .nr-passkeys-fe-management and .nr-passkeys-fe-enrollment.
+ * before, so a site without these variables sees no change. Their warning
+ * and notice boxes keep fixed light colours. A dark site without Bootstrap
+ * sets color: var(--bs-body-color) and those five --bs-* variables on
+ * .nr-passkeys-fe-management and .nr-passkeys-fe-enrollment; these
+ * selectors do not reach the login card.
  * Override any --nr-passkeys-fe-* variable to restyle the plugins.
  * Font: system fonts only.
  */
