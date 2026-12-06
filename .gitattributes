@@ -12,6 +12,8 @@
 /package.json export-ignore
 /vitest.config.js export-ignore
 /CONTRIBUTING.md export-ignore
+/CHANGELOG.md export-ignore
+/changelog.d export-ignore
 /.ddev export-ignore
 /AGENTS.md export-ignore
 /GEMINI.md export-ignore

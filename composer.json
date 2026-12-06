@@ -34,7 +34,7 @@
         "typo3/cms-fluid": "^13.4.20 || ^14.3"
     },
     "require-dev": {
-        "netresearch/typo3-ci-workflows": "^2.0.4",
+        "netresearch/typo3-ci-workflows": "^2.3.2",
         "typo3/cms-dashboard": "^13.4.20 || ^14.3",
         "typo3/cms-felogin": "^13.4.20 || ^14.3",
         "typo3/cms-install": "^13.4.20 || ^14.3"
@@ -80,7 +80,11 @@
     "scripts": {
         "ci:cgl": "Build/Scripts/runTests.sh -s cgl",
         "ci:rector": "Build/Scripts/runTests.sh -s rector",
-        "ci:test:php:cgl": "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then php-cs-fixer fix --config Build/.php-cs-fixer.php --dry-run --diff \"$@\"; else ./Build/Scripts/runTests.sh -s cgl -n \"$@\"; fi' --",
+        "ci:test:changelog": "changelog-fragments check @no_additional_args",
+        "ci:test:php:cgl": [
+            "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then php-cs-fixer fix --config Build/.php-cs-fixer.php --dry-run --diff \"$@\"; else ./Build/Scripts/runTests.sh -s cgl -n \"$@\"; fi' --",
+            "@ci:test:changelog"
+        ],
         "ci:test:php:rector": "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then rector process --config Build/rector.php --dry-run \"$@\"; else ./Build/Scripts/runTests.sh -s rector -n \"$@\"; fi' --",
         "ci:test:php:phpstan": "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then phpstan analyse -c Build/phpstan.neon \"$@\"; else ./Build/Scripts/runTests.sh -s phpstan \"$@\"; fi' --",
         "ci:test:php:unit": "sh -c 'if [ -f /.dockerenv ] || [ -n \"${CI:-}\" ]; then phpunit -c Build/phpunit.xml --testsuite unit \"$@\"; else ./Build/Scripts/runTests.sh -s unit \"$@\"; fi' --",
@@ -93,6 +97,7 @@
         "ci:test:php:all": [
             "@ci:test:php:unit",
             "@ci:test:php:functional"
-        ]
+        ],
+        "changelog:collect": "changelog-fragments collect"
     }
 }

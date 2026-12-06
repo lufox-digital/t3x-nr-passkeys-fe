@@ -16,4 +16,5 @@
 
 - [ ] Code follows project conventions
 - [ ] Documentation updated (if applicable)
+- [ ] Changelog fragment added under `changelog.d/` (not an edit of `CHANGELOG.md`)
 - [ ] No breaking changes (or documented in description)
