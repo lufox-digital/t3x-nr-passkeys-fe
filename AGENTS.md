@@ -33,7 +33,7 @@ ceremonies, challenge service, rate limiter). See ADR-001. Version: see `ext_emc
 
 ## Global Rules
 - Conventional Commits: `type(scope): subject`
-- **Changelog:** there is no `CHANGELOG.md`; changes are recorded in [`Documentation/Changelog/Index.rst`](Documentation/Changelog/Index.rst), newest first (`Version X.Y.Z` as a title underlined with `=`, a one-line italic summary, then `Bugfixes`, `Other` and similar subsections underlined with `-`). The release PR `chore(release): vX.Y.Z` writes the version's section; feature and fix PRs leave the page alone.
+- **Changelog:** a change a user or integrator can notice gets a fragment `changelog.d/<branch-slug>.<section>.md`; [`changelog.d/README.md`](changelog.d/README.md) has the format and `composer ci:test:changelog` checks it. Feature and fix PRs edit neither `CHANGELOG.md` nor `Documentation/Changelog/Index.rst`. The release PR `chore(release): vX.Y.Z` runs `composer changelog:collect`, renames `## [Unreleased]` in `CHANGELOG.md` to the version below a new empty `## [Unreleased]`, updates the links at the end of the file, and writes the same section into [`Documentation/Changelog/Index.rst`](Documentation/Changelog/Index.rst), which docs.typo3.org renders, newest first (`Version X.Y.Z` as a title underlined with `=`, a one-line italic summary, then `Bugfixes`, `Other` and similar subsections underlined with `-`).
 - `declare(strict_types=1)` in all PHP files
 - Shared code style of `netresearch/typo3-ci-workflows` (@PER-CS3x0 + @Symfony) via php-cs-fixer, `Build/.php-cs-fixer.php`
 - PHPStan level 10 (do not lower)

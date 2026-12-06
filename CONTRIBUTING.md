@@ -9,6 +9,7 @@ Contributions are welcome via GitHub Issues and Pull Requests.
 - Follow the [conventional commits](https://www.conventionalcommits.org/) format for commit messages
 - All PHP code must pass `composer ci:test:php:phpstan` (PHPStan level 10), `composer ci:test:php:cgl` (PHP-CS-Fixer) and `composer ci:test:php:unit`
 - JavaScript changes must pass `npx vitest run`
+- Add a changelog fragment for a change a user or integrator can notice (see [`changelog.d/README.md`](changelog.d/README.md))
 - Please sign your commits (`git commit -S --signoff`)
 
 See [AGENTS.md](AGENTS.md) for developer onboarding and architecture notes.
@@ -44,7 +45,7 @@ These dependency and static-security checks run on every pull request
 - **Fuzz tests** (`fuzz`) run the fuzz test suite in `Tests/Fuzz/`.
 - **All security checks**, the aggregate job, fails unless every one of these jobs succeeded or was skipped.
 
-The other workflows triggered by the `pull_request` event: `ci.yml` (lint, code style, PHPStan, Rector, unit and functional tests, the documentation render, and the aggregate `All CI checks` job, which fails unless every CI job succeeded or was skipped), `check-template-drift.yml` (Template drift: compares the `.github/` files managed by the organisation's typo3-extension template with that template), `js-tests.yml` (Vitest), `e2e.yml` (Playwright) and `harness-verify.yml`. `docs.yml` runs when `Documentation/**` changes.
+The other workflows triggered by the `pull_request` event: `ci.yml` (lint, code style with the changelog fragment check, PHPStan, Rector, unit and functional tests, the documentation render, and the aggregate `All CI checks` job, which fails unless every CI job succeeded or was skipped), `check-template-drift.yml` (Template drift: compares the `.github/` files managed by the organisation's typo3-extension template with that template), `js-tests.yml` (Vitest), `e2e.yml` (Playwright) and `harness-verify.yml`. `docs.yml` runs when `Documentation/**` changes.
 
 The only CI secrets this repository uses are `TYPO3_TER_ACCESS_TOKEN` (TER
 publishing on a release tag), `CODECOV_TOKEN` (coverage upload) and the merge
