@@ -22,7 +22,7 @@
 :root {
   --nr-passkeys-fe-primary: var(--bs-primary, #0D6EFD);
   --nr-passkeys-fe-primary-hover: #0B5ED7;
-  --nr-passkeys-fe-primary-focus: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.25);
+  --nr-passkeys-fe-primary-focus: rgba(13, 110, 253, 0.25);
   --nr-passkeys-fe-text: var(--bs-body-color, #212529);
   --nr-passkeys-fe-text-light: var(--bs-secondary-color, rgba(33, 37, 41, 0.75));
   --nr-passkeys-fe-grey: #CCCDCC;
@@ -39,11 +39,13 @@
   --nr-passkeys-fe-radius-sm: 0.375rem;
 }
 
-/* Hover shade derived from the primary colour (15 % black, as Bootstrap's
-   .btn-primary); browsers without color-mix() keep the #0B5ED7 above. */
+/* Hover shade (15 % black, as Bootstrap's .btn-primary) and focus ring
+   (25 % opacity) derived from the primary colour; browsers without
+   color-mix() keep the static values above. */
 @supports (color: color-mix(in srgb, red, blue)) {
   :root {
     --nr-passkeys-fe-primary-hover: color-mix(in srgb, var(--nr-passkeys-fe-primary) 85%, #000);
+    --nr-passkeys-fe-primary-focus: color-mix(in srgb, var(--nr-passkeys-fe-primary) 25%, transparent);
   }
 }
 
