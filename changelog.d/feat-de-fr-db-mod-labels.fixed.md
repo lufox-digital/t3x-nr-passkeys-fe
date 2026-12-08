@@ -1,0 +1,1 @@
+- The passkey list in the frontend user record (badge, status, created, last used, site, AAGUID) reads its labels from `locallang_db.xlf` again. The nine `admin.fe_passkeys.*` keys it looks up were missing there, so it always showed the English text written into the code; they now exist in English, German and French.

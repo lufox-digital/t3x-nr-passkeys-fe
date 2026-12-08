@@ -133,6 +133,33 @@
             <trans-unit id="tt_content.list_type.passkey_enrollment.description" resname="tt_content.list_type.passkey_enrollment.description">
                 <source>Enrollment prompt shown to users who have not yet registered a passkey.</source>
             </trans-unit>
+            <trans-unit id="admin.fe_passkeys.enabled" resname="admin.fe_passkeys.enabled">
+                <source>passkey(s) registered</source>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.none" resname="admin.fe_passkeys.none">
+                <source>No passkeys</source>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.status.active" resname="admin.fe_passkeys.status.active">
+                <source>Active</source>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.status.revoked" resname="admin.fe_passkeys.status.revoked">
+                <source>Revoked</source>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.created" resname="admin.fe_passkeys.created">
+                <source>Created</source>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.lastUsed" resname="admin.fe_passkeys.lastUsed">
+                <source>Last used</source>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.never" resname="admin.fe_passkeys.never">
+                <source>Never</source>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.site" resname="admin.fe_passkeys.site">
+                <source>Site</source>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.aaguid" resname="admin.fe_passkeys.aaguid">
+                <source>AAGUID</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

@@ -169,6 +169,42 @@
                 <source>Enrollment prompt shown to users who have not yet registered a passkey.</source>
                 <target>Aufforderung zur Registrierung, die Benutzern ohne registrierten Passkey angezeigt wird.</target>
             </trans-unit>
+            <trans-unit id="admin.fe_passkeys.enabled" resname="admin.fe_passkeys.enabled">
+                <source>passkey(s) registered</source>
+                <target>Passkey(s) registriert</target>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.none" resname="admin.fe_passkeys.none">
+                <source>No passkeys</source>
+                <target>Keine Passkeys</target>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.status.active" resname="admin.fe_passkeys.status.active">
+                <source>Active</source>
+                <target>Aktiv</target>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.status.revoked" resname="admin.fe_passkeys.status.revoked">
+                <source>Revoked</source>
+                <target>Widerrufen</target>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.created" resname="admin.fe_passkeys.created">
+                <source>Created</source>
+                <target>Erstellt</target>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.lastUsed" resname="admin.fe_passkeys.lastUsed">
+                <source>Last used</source>
+                <target>Zuletzt verwendet</target>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.never" resname="admin.fe_passkeys.never">
+                <source>Never</source>
+                <target>Nie</target>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.site" resname="admin.fe_passkeys.site">
+                <source>Site</source>
+                <target>Site</target>
+            </trans-unit>
+            <trans-unit id="admin.fe_passkeys.aaguid" resname="admin.fe_passkeys.aaguid">
+                <source>AAGUID</source>
+                <target>AAGUID</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>
