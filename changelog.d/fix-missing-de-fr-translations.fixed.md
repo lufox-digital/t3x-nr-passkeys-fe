@@ -1,0 +1,1 @@
+- The recovery code dialogs of the self-service management page (confirm, success and error messages for generating new codes) are now translated into German and French; they were shown in English.
