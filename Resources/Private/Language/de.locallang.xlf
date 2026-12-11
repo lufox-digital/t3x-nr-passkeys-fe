@@ -953,6 +953,18 @@
                 <source>Your browser does not support Passkeys (WebAuthn).</source>
                 <target>Ihr Browser unterstützt keine Passkeys (WebAuthn).</target>
             </trans-unit>
+            <trans-unit id="js.recoveryCodes.generate.confirm" resname="js.recoveryCodes.generate.confirm">
+                <source>Generate new recovery codes? This will invalidate all existing codes.</source>
+                <target>Neue Wiederherstellungscodes generieren? Dadurch werden alle bestehenden Codes ungültig.</target>
+            </trans-unit>
+            <trans-unit id="js.recoveryCodes.generate.success" resname="js.recoveryCodes.generate.success">
+                <source>New recovery codes generated. Save them now!</source>
+                <target>Neue Wiederherstellungscodes wurden generiert. Speichern Sie diese jetzt!</target>
+            </trans-unit>
+            <trans-unit id="js.recoveryCodes.generate.error" resname="js.recoveryCodes.generate.error">
+                <source>Failed to generate recovery codes. Please try again.</source>
+                <target>Wiederherstellungscodes konnten nicht generiert werden. Bitte versuchen Sie es erneut.</target>
+            </trans-unit>
 
             <!-- JS: Recovery module -->
             <trans-unit id="js.recovery.error.invalid" resname="js.recovery.error.invalid">
