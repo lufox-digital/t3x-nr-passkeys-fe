@@ -22,7 +22,7 @@ describes 0.1.0 and the versions from 0.5.0 in full.
 - Run the database schema update. It adds the site and folder columns of credentials and recovery codes and the nullable backup-eligibility column of credentials.
 - Drain the old PHP workers and let open registration and login ceremonies finish or expire before the new version serves requests.
 - A frontend account's storage folder must belong to the page tree of the request's site. For a user folder that several sites share, list its page ID in the site setting `nr_passkeys_fe.userStoragePids` on each of these sites.
-- Recovery codes without a site are assigned only to the site whose page tree holds the user's storage folder. Accounts in a shared folder outside a site have no usable recovery code after the update: before the update, give them a working passkey or a supervised recovery and issue new codes. Generate a separate set on each site where recovery is enabled.
+- Recovery codes without a site are assigned only to the site whose page tree holds the user's storage folder. Accounts in a shared folder outside a site have no usable recovery code after the update, also for codes issued shortly before it. Before the update, give these accounts a working passkey or a supervised recovery; after the update, generate a new set of codes on each site where recovery is enabled.
 - On a site that enforces passkeys, an existing session without a passkey or recovery-code login on that site needs a fresh login.
 
 ### Security

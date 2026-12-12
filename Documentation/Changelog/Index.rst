@@ -31,8 +31,10 @@ Breaking / Important
 - **Recovery codes belong to one site.** Old codes without a site are
   assigned only to the site whose page tree holds the user's storage
   folder. Accounts in a shared folder outside a site have no usable code
-  after the update: give them a working passkey or a supervised recovery
-  and issue new codes before the update.
+  after the update, also for codes issued shortly before it. Before the
+  update, give these accounts a working passkey or a supervised recovery;
+  after the update, generate a new set of codes on each site where
+  recovery is enabled.
 
 - **Fresh login on enforced sites.** On a site that enforces passkeys, an
   existing session without a passkey or recovery-code login on that site
