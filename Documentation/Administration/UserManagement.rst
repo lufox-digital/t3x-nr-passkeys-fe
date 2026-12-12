@@ -30,10 +30,27 @@ to be backed up. A device-bound key cannot be backed up. Credentials registered
 before the database schema update show an unknown status. The flag describes
 the ability to back up a key, independently of its current backup state.
 
+Finding a user
+--------------
+
+Search by part of a username, name or email address. Leave the field blank
+to browse active accounts, 25 per page. Narrow the results by storage folder
+UID or membership in a group with the selected enforcement level. A user in
+several groups may match several levels. The effective login policy also
+depends on the site and the strictest group.
+
+Counts include active passkeys and unused recovery codes across all sites.
+The dates show the latest use of an active passkey and the recorded start
+of the grace period. A dash means no date was recorded. The start date alone
+does not indicate whether a grace period is still in effect.
+
+Choose the load button on a row to open the existing credential view.
+Administrators can also enter a known user UID directly.
+
 Backend module actions
 -----------------------
 
-From :guilabel:`Admin Tools > Passkey Management FE`:
+From :guilabel:`Site Management > Passkey Management FE`:
 
 ..  rst-class:: dl-parameters
 

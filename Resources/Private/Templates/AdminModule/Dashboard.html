@@ -105,6 +105,87 @@
             </f:else>
         </f:if>
 
+        <div class="card mb-4" id="passkey-fe-users">
+            <div class="card-header">
+                <h2 class="card-title mb-0"><f:translate key="dashboard.users.title" extensionName="NrPasskeysFe">Frontend users</f:translate></h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{dashboardUrl}#passkey-fe-users">
+                    <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+                        <div class="flex-grow-1">
+                            <label for="passkey-fe-search"><f:translate key="dashboard.users.term" extensionName="NrPasskeysFe">Username, name or email</f:translate></label>
+                            <input class="form-control" type="search" id="passkey-fe-search" name="search" maxlength="255" value="{search}" />
+                        </div>
+                        <div>
+                            <label for="passkey-fe-storagePid"><f:translate key="dashboard.users.pid" extensionName="NrPasskeysFe">Storage folder UID</f:translate></label>
+                            <input class="form-control" type="number" id="passkey-fe-storagePid" name="storagePid" min="1" max="999999999" value="{storagePid}" />
+                        </div>
+                        <div>
+                            <label for="passkey-fe-level"><f:translate key="dashboard.users.level" extensionName="NrPasskeysFe">Group enforcement</f:translate></label>
+                            <select class="form-select" id="passkey-fe-level" name="level">
+                                <option value=""><f:translate key="dashboard.users.all" extensionName="NrPasskeysFe">All groups</f:translate></option>
+                                <f:for each="{enforcementLevels}" as="label" key="value">
+                                    <f:if condition="{value} == {level}">
+                                        <f:then><option value="{value}" selected="selected">{label}</option></f:then>
+                                        <f:else><option value="{value}">{label}</option></f:else>
+                                    </f:if>
+                                </f:for>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" type="submit"><f:translate key="dashboard.users.submit" extensionName="NrPasskeysFe">Search</f:translate></button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col"><f:translate key="dashboard.users.term" extensionName="NrPasskeysFe">Username, name or email</f:translate></th>
+                                    <th scope="col"><f:translate key="dashboard.users.pid" extensionName="NrPasskeysFe">Storage folder UID</f:translate></th>
+                                    <th scope="col"><f:translate key="dashboard.users.keys" extensionName="NrPasskeysFe">Active passkeys</f:translate></th>
+                                    <th scope="col"><f:translate key="dashboard.lookup.column.last_used" extensionName="NrPasskeysFe">Last used</f:translate></th>
+                                    <th scope="col"><f:translate key="dashboard.users.codes" extensionName="NrPasskeysFe">Unused recovery codes</f:translate></th>
+                                    <th scope="col"><f:translate key="dashboard.users.grace" extensionName="NrPasskeysFe">Grace period start</f:translate></th>
+                                    <th scope="col"><f:translate key="dashboard.lookup.column.actions" extensionName="NrPasskeysFe">Actions</f:translate></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <f:for each="{users}" as="account">
+                                    <tr>
+                                        <th scope="row">{account.username} (#{account.uid})<br />{account.name}<br />{account.email}</th>
+                                        <td>{account.pid}</td>
+                                        <td>{account.passkeys}</td>
+                                        <td><f:if condition="{account.lastUsed}">
+                                            <f:then><f:format.date format="Y-m-d H:i">{account.lastUsed}</f:format.date></f:then>
+                                            <f:else>—</f:else>
+                                        </f:if></td>
+                                        <td>{account.remaining}</td>
+                                        <td><f:if condition="{account.graceStart}">
+                                            <f:then><f:format.date format="Y-m-d H:i">{account.graceStart}</f:format.date></f:then>
+                                            <f:else>—</f:else>
+                                        </f:if></td>
+                                        <td>
+                                            <button type="button" class="btn btn-default btn-sm" data-passkey-user="{account.uid}">
+                                                <f:translate key="dashboard.lookup.load_button" extensionName="NrPasskeysFe">Load passkeys</f:translate>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </f:for>
+                                <f:if condition="!{users}">
+                                    <tr><td colspan="7"><f:translate key="dashboard.users.empty" extensionName="NrPasskeysFe">No matching users.</f:translate></td></tr>
+                                </f:if>
+                            </tbody>
+                        </table>
+                    </div>
+                    <f:if condition="{previousPage}">
+                        <button type="submit" class="btn btn-default" name="userPage" value="{previousPage}"><f:translate key="dashboard.users.prev" extensionName="NrPasskeysFe">Previous</f:translate></button>
+                    </f:if>
+                    <f:translate key="dashboard.users.page" extensionName="NrPasskeysFe">Page</f:translate> {userPage}
+                    <f:if condition="{nextPage}">
+                        <button type="submit" class="btn btn-default" name="userPage" value="{nextPage}"><f:translate key="dashboard.users.next" extensionName="NrPasskeysFe">Next</f:translate></button>
+                    </f:if>
+                </form>
+            </div>
+        </div>
+
         <!-- FE User Passkey Lookup -->
         <div class="card mb-4" id="passkey-fe-user-lookup">
             <div class="card-header">

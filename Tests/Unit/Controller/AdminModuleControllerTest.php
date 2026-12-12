@@ -12,7 +12,10 @@ namespace Netresearch\NrPasskeysFe\Tests\Unit\Controller;
 use Netresearch\NrPasskeysFe\Controller\AdminModuleController;
 use Netresearch\NrPasskeysFe\Domain\Dto\FrontendAdoptionStats;
 use Netresearch\NrPasskeysFe\Service\FrontendAdoptionStatsService;
+use Netresearch\NrPasskeysFe\Service\FrontendUserLookupService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -54,7 +57,24 @@ final class AdminModuleControllerTest extends TestCase
             $this->adoptionStatsService,
             $this->pageRenderer,
             $this->uriBuilder,
+            $this->userLookupStub(),
         );
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function dashboardRequiresAdministratorAccessAndWritesKeepSudoMode(): void
+    {
+        $modules = require_once __DIR__ . '/../../../Configuration/Backend/Modules.php';
+        self::assertSame('admin', $modules['nr_passkeys_fe']['access']);
+
+        $routes = require_once __DIR__ . '/../../../Configuration/Backend/AjaxRoutes.php';
+        foreach ($routes as $route) {
+            if ($route['methods'] === ['POST']) {
+                self::assertSame('passkeys-fe-admin', $route['sudoMode']['group']);
+            }
+        }
     }
 
     #[Test]
@@ -139,7 +159,16 @@ final class AdminModuleControllerTest extends TestCase
             $this->adoptionStatsService,
             $pageRenderer,
             $this->uriBuilder,
+            $this->userLookupStub(),
         );
+    }
+
+    private function userLookupStub(): FrontendUserLookupService
+    {
+        $lookup = $this->createStub(FrontendUserLookupService::class);
+        $lookup->method('searchUsers')->willReturn(['users' => [], 'hasNext' => false]);
+
+        return $lookup;
     }
 
     private function buildModuleTemplateStub(): ModuleTemplate&Stub

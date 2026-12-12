@@ -178,6 +178,21 @@ test.describe('Backend module', () => {
         await expect(frame.locator('#passkey-fe-credentials-body')).toContainText('E2E lookup key');
     });
 
+    test('searching by email opens the matching account from the overview', async ({ page }) => {
+        expect(await loginToBackend(page)).toBe(true);
+        await page.goto(MODULE_URL);
+        await page.waitForLoadState('networkidle');
+        const frame = page.frame('list_frame') ?? page;
+        const users = frame.locator('#passkey-fe-users');
+        await users.locator('input[name="search"]').fill('lookup@example.com');
+        await users.locator('button[type="submit"]').first().click();
+
+        await expect(users.locator('[data-passkey-user]')).toHaveCount(1);
+        await expect(users.locator('tbody')).toContainText('E2E Lookup');
+        await users.locator('[data-passkey-user="2"]').click();
+        await expect(frame.locator('#passkey-fe-credentials-body')).toContainText('E2E lookup key');
+    });
+
     test('the module is not reachable without a backend session', async ({ page }) => {
         await page.context().clearCookies();
 

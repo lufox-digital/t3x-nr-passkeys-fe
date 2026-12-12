@@ -24,7 +24,7 @@ required.
 - **Per-site RP ID** -- Each TYPO3 site has an independent WebAuthn Relying Party configuration
 - **Per-group enforcement** -- Four levels: Off, Encourage, Required, Enforced -- with configurable grace periods
 - **Post-login interstitial** -- Enrollment prompt shown to users without a passkey when enforcement is active
-- **Backend admin module** -- Adoption statistics, credential management, enforcement settings
+- **Backend admin module** -- Adoption statistics, frontend user search, credential management, enforcement settings
 - **7 PSR-14 events** -- Before/after authentication, before/after enrollment, enforcement resolved, passkey removed, recovery codes generated
 - **Security hardened** -- HMAC-signed challenges, nonce replay protection, per-IP rate limiting, account lockout
 - **Vanilla JavaScript** -- Zero runtime npm dependencies; native WebAuthn browser API only
