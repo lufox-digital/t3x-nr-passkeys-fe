@@ -27,6 +27,7 @@ use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Site\Entity\SiteInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use Webauthn\Exception\InvalidDataException;
 
 use function bin2hex;
 use function hash;
@@ -230,13 +231,29 @@ final readonly class LoginController
 
         $this->eventDispatcher->dispatch(new BeforePasskeyAuthenticationEvent(null, $assertion));
 
-        try {
-            $result = $this->webAuthnService->verifyAssertionResponse(
-                assertionJson: $assertion,
-                challenge: bin2hex($challenge),
-                site: $site,
-            );
+        // Use the active credential on this site, never a submitted username
+        // or user handle. Unknown IDs share a single bucket per address.
+        $candidate = $this->webAuthnService->findFeUserUidFromAssertion($assertion, $site);
+        $subject   = $candidate === null ? 'fe_unknown' : (string) $candidate;
 
+        try {
+            $this->rateLimiterService->checkLockout($subject, $ip);
+
+            try {
+                $result = $this->webAuthnService->verifyAssertionResponse(
+                    assertionJson: $assertion,
+                    challenge: bin2hex($challenge),
+                    site: $site,
+                );
+            } catch (InvalidDataException|RuntimeException $e) {
+                // A credential ID is public. Do not let a failed signature
+                // lock the owner out from other addresses.
+                $this->rateLimiterService->recordFailure($subject, $ip, false);
+
+                throw $e;
+            }
+
+            // Recheck the verified owner before issuing a handoff token.
             $this->rateLimiterService->checkLockout((string) $result['feUserUid'], $ip);
             $this->rateLimiterService->recordSuccess((string) $result['feUserUid'], $ip);
 
@@ -269,7 +286,7 @@ final readonly class LoginController
                 'feUserUid'  => $feUserUid,
                 'loginToken' => $token,
             ]);
-        } catch (RuntimeException $e) {
+        } catch (InvalidDataException|RuntimeException $e) {
             $this->logger->warning('FE passkey assertion verification failed', [
                 'ip'         => $ip,
                 'error_code' => $e->getCode(),

@@ -68,8 +68,12 @@ Account lockout
    :type: int
    :Default: ``5``
 
-   Number of consecutive failed authentication attempts before the
-   account is temporarily locked. Applies per username/IP.
+   The eID ``loginVerify`` endpoint counts failed passkey assertions per
+   frontend user and IP address. At the threshold even a valid assertion
+   from that address returns HTTP 401 until the lockout expires. A successful
+   assertion before the threshold clears the counter. Unknown credentials
+   share a separate counter per IP address. Passkey failures do not lock
+   the user out from other addresses.
 
 ..  confval:: lockoutDurationSeconds
 

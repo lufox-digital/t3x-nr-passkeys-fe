@@ -35,6 +35,7 @@ use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Site\Entity\SiteInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use Webauthn\Exception\InvalidDataException;
 
 use function hrtime;
 use function json_decode;
@@ -271,27 +272,44 @@ final class LoginControllerTest extends TestCase
     #[Test]
     public function verifyActionReturns401WhenAssertionVerificationFails(): void
     {
+        $failures = $this->recordAssertionFailures();
+        $this->webAuthnService->method('findFeUserUidFromAssertion')->willReturn(42);
         $this->challengeService->method('verifyChallengeToken')->willReturn(str_repeat('a', 32));
         $this->webAuthnService->method('verifyAssertionResponse')
             ->willThrowException(new RuntimeException('Verification failed'));
 
-        $request = $this->buildJsonRequest('POST', [
+        $request = $this->requestFrom(['REMOTE_ADDR' => '192.0.2.1'])->withParsedBody([
             'assertion'      => ['id' => 'abc', 'response' => []],
             'challengeToken' => 'valid-token',
         ]);
         $response = $this->subject->verifyAction($request);
 
         self::assertSame(401, $response->getStatusCode());
+        self::assertSame([['42', '192.0.2.1', false]], $failures->getArrayCopy());
+    }
+
+    /** @return ArrayObject<int, array{string, string, bool}> */
+    private function recordAssertionFailures(): ArrayObject
+    {
+        $failures = new ArrayObject();
+        $this->rateLimiterService->method('recordFailure')->willReturnCallback(
+            static function (string $subject, string $ip, bool $countUserLockout) use ($failures): void {
+                $failures[] = [$subject, $ip, $countUserLockout];
+            },
+        );
+
+        return $failures;
     }
 
     #[Test]
     public function verifyActionAddsUnknownCredentialReasonWhenCredentialUnknown(): void
     {
+        $failures = $this->recordAssertionFailures();
         $this->challengeService->method('verifyChallengeToken')->willReturn(str_repeat('a', 32));
         $this->webAuthnService->method('verifyAssertionResponse')
             ->willThrowException(new RuntimeException('Unknown credential', FrontendWebAuthnService::CODE_UNKNOWN_CREDENTIAL));
 
-        $request = $this->buildJsonRequest('POST', [
+        $request = $this->requestFrom(['REMOTE_ADDR' => '192.0.2.1'])->withParsedBody([
             'assertion'      => ['id' => 'abc', 'response' => []],
             'challengeToken' => 'valid-token',
         ]);
@@ -300,6 +318,26 @@ final class LoginControllerTest extends TestCase
         self::assertSame(401, $response->getStatusCode());
         $body = $this->decodeBody($response);
         self::assertSame('unknown_credential', $body['reason']);
+        self::assertSame([['fe_unknown', '192.0.2.1', false]], $failures->getArrayCopy());
+    }
+
+    #[Test]
+    public function aMalformedAssertionCountsAgainstTheAddressWithoutDisclosingAReason(): void
+    {
+        $failures = $this->recordAssertionFailures();
+        $this->challengeService->method('verifyChallengeToken')->willReturn(str_repeat('a', 32));
+        $this->webAuthnService->method('verifyAssertionResponse')
+            ->willThrowException(InvalidDataException::create([], 'Missing rawId'));
+
+        $request = $this->requestFrom(['REMOTE_ADDR' => '192.0.2.1'])->withParsedBody([
+            'assertion'      => ['id' => 'abc', 'response' => []],
+            'challengeToken' => 'valid-token',
+        ]);
+        $response = $this->subject->verifyAction($request);
+
+        self::assertSame(401, $response->getStatusCode());
+        self::assertSame(['error' => 'Authentication failed'], $this->decodeBody($response));
+        self::assertSame([['fe_unknown', '192.0.2.1', false]], $failures->getArrayCopy());
     }
 
     #[Test]
@@ -318,6 +356,31 @@ final class LoginControllerTest extends TestCase
         self::assertSame(401, $response->getStatusCode());
         $body = $this->decodeBody($response);
         self::assertArrayNotHasKey('reason', $body);
+    }
+
+    #[Test]
+    public function aLockedCredentialDoesNotExtendTheLockout(): void
+    {
+        $this->challengeService->method('verifyChallengeToken')->willReturn(str_repeat('a', 32));
+        $this->webAuthnService->method('findFeUserUidFromAssertion')->willReturn(42);
+        $this->rateLimiterService->method('checkLockout')->willReturnCallback(
+            static function (string $subject, string $ip): never {
+                self::assertSame('42', $subject);
+                self::assertSame('192.0.2.1', $ip);
+                throw new RuntimeException('Locked');
+            },
+        );
+        $this->rateLimiterService->method('recordFailure')->willReturnCallback(
+            static fn (): never => self::fail('A blocked attempt must not restart the lockout'),
+        );
+        $request = $this->requestFrom(['REMOTE_ADDR' => '192.0.2.1'])->withParsedBody([
+            'assertion'      => ['id' => 'abc', 'response' => []],
+            'challengeToken' => 'valid-token',
+        ]);
+        $response = $this->subject->verifyAction($request);
+
+        self::assertSame(401, $response->getStatusCode());
+        self::assertSame(['error' => 'Authentication failed'], $this->decodeBody($response));
     }
 
     #[Test]
