@@ -351,6 +351,45 @@
             </trans-unit>
 
             <!-- Dashboard: FE User Passkey Lookup -->
+            <trans-unit id="dashboard.users.title" resname="dashboard.users.title">
+                <source>Frontend users</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.term" resname="dashboard.users.term">
+                <source>Username, name or email</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.pid" resname="dashboard.users.pid">
+                <source>Storage folder UID</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.level" resname="dashboard.users.level">
+                <source>Group enforcement</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.all" resname="dashboard.users.all">
+                <source>All groups</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.submit" resname="dashboard.users.submit">
+                <source>Search</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.keys" resname="dashboard.users.keys">
+                <source>Active passkeys</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.codes" resname="dashboard.users.codes">
+                <source>Unused recovery codes</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.grace" resname="dashboard.users.grace">
+                <source>Grace period start</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.empty" resname="dashboard.users.empty">
+                <source>No matching users.</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.prev" resname="dashboard.users.prev">
+                <source>Previous</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.next" resname="dashboard.users.next">
+                <source>Next</source>
+            </trans-unit>
+            <trans-unit id="dashboard.users.page" resname="dashboard.users.page">
+                <source>Page</source>
+            </trans-unit>
             <trans-unit id="dashboard.lookup.title" resname="dashboard.lookup.title">
                 <source>Frontend User Passkey Lookup</source>
             </trans-unit>

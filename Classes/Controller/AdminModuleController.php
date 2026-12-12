@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Netresearch\NrPasskeysFe\Controller;
 
 use Netresearch\NrPasskeysFe\Service\FrontendAdoptionStatsService;
+use Netresearch\NrPasskeysFe\Service\FrontendUserLookupService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
@@ -18,7 +19,10 @@ use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Page\PageRenderer;
 
+use function is_array;
+use function is_string;
 use function round;
+use function trim;
 
 /**
  * Backend module controller for the FE passkey management admin module.
@@ -40,6 +44,7 @@ final readonly class AdminModuleController
         private FrontendAdoptionStatsService $adoptionStatsService,
         private PageRenderer $pageRenderer,
         private UriBuilder $uriBuilder,
+        private FrontendUserLookupService $userLookup,
     ) {}
 
     /**
@@ -54,8 +59,20 @@ final readonly class AdminModuleController
 
         $stats = $this->adoptionStatsService->getStats();
 
-        $groupData = [];
+        $body  = $request->getParsedBody();
+        $input = is_array($body) ? $body : [];
+        $term  = is_string($input['search'] ?? null) ? trim(mb_substr($input['search'], 0, 255)) : '';
+        $pid   = $this->positiveInteger($input['storagePid'] ?? null, 0);
+        $page  = $this->positiveInteger($input['userPage'] ?? null, 1);
+        $level = is_string($input['level'] ?? null) && isset(self::ENFORCEMENT_LEVELS[$input['level']]) ? $input['level'] : '';
+
+        $matchingGroups = [];
+        $groupData      = [];
         foreach ($stats->perGroupStats as $groupUid => $group) {
+            if ($group['enforcement'] === $level) {
+                $matchingGroups[] = (int) $groupUid;
+            }
+
             $groupData[] = [
                 'uid'                => (int) $groupUid,
                 'title'              => $group['groupName'],
@@ -68,7 +85,16 @@ final readonly class AdminModuleController
             ];
         }
 
+        $result = $this->userLookup->searchUsers($term, $pid, $level === '' ? null : $matchingGroups, $page);
         $moduleTemplate->assignMultiple([
+            'dashboardUrl'       => (string) $this->uriBuilder->buildUriFromRoute('nr_passkeys_fe'),
+            'search'             => $term,
+            'storagePid'         => $pid > 0 ? $pid : '',
+            'level'              => $level,
+            'users'              => $result['users'],
+            'userPage'           => $page,
+            'previousPage'       => $page - 1,
+            'nextPage'           => $result['hasNext'] ? $page + 1 : 0,
             'totalUsers'         => $stats->totalUsers,
             'usersWithPasskeys'  => $stats->usersWithPasskeys,
             'adoptionPercentage' => $stats->adoptionPercentage,
@@ -85,6 +111,11 @@ final readonly class AdminModuleController
         );
 
         return $moduleTemplate->renderResponse('AdminModule/Dashboard');
+    }
+
+    private function positiveInteger(mixed $value, int $default): int
+    {
+        return is_string($value) && preg_match('/^[1-9]\d{0,8}$/D', $value) === 1 ? (int) $value : $default;
     }
 
     /**

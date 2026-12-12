@@ -8,7 +8,7 @@
  * paint status with core badge classes and mute revoked rows on the leaf
  * cells, so it follows TYPO3's light and dark scheme on 13.4 and 14.3.
  */
-import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 
 // The @typo3/* imports resolve to the stand-ins under Tests/JavaScript/Stubs/
 // (vitest.config.js); rendering the table needs none of them.
@@ -79,5 +79,25 @@ describe('renderCredentialTable', () => {
         admin.renderCredentialTable([credential(), credential({ uid: 2, isRevoked: true })]);
 
         expect(tbody.innerHTML).not.toMatch(/text-bg-|text-body-secondary/);
+    });
+});
+
+describe('frontend user search', () => {
+    it('opens the selected user through the existing credential lookup', () => {
+        const input = document.createElement('input');
+        input.id = 'passkey-fe-user-uid-input';
+        const button = document.createElement('button');
+        button.dataset.passkeyUser = '41';
+        document.body.append(input, button);
+
+        const load = vi.spyOn(admin, 'handleLoadUser').mockResolvedValue(undefined);
+        try {
+            admin.bindUserLookup();
+            button.click();
+            expect(input.value).toBe('41');
+            expect(load).toHaveBeenCalledOnce();
+        } finally {
+            load.mockRestore();
+        }
     });
 });

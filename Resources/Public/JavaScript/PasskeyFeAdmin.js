@@ -128,6 +128,17 @@ class PasskeyFeAdmin {
   // ---------------------------------------------------------------------------
 
   bindUserLookup() {
+    const input = document.getElementById('passkey-fe-user-uid-input');
+    document.querySelectorAll('[data-passkey-user]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!input || input.disabled) {
+          return;
+        }
+        input.value = button.dataset.passkeyUser;
+        input.focus();
+        void this.handleLoadUser();
+      });
+    });
     const loadBtn = document.getElementById('passkey-fe-load-user');
     if (loadBtn) {
       loadBtn.addEventListener('click', () => this.handleLoadUser());
@@ -149,6 +160,9 @@ class PasskeyFeAdmin {
       return;
     }
 
+    const container = document.getElementById('passkey-fe-user-credentials');
+    container?.classList.add('d-none');
+    input.disabled = true;
     this.currentFeUserUid = feUserUid;
 
     const loadBtn = document.getElementById('passkey-fe-load-user');
@@ -166,14 +180,12 @@ class PasskeyFeAdmin {
 
       this.renderCredentialTable(data.credentials || []);
 
-      const container = document.getElementById('passkey-fe-user-credentials');
-      if (container) {
-        container.classList.remove('d-none');
-      }
+      container?.classList.remove('d-none');
     } catch (error) {
       const message = await this.extractErrorMessage(error);
       Notification.error(this.translate('js.admin.lookup.loadFailed', 'Load failed'), message);
     } finally {
+      input.disabled = false;
       if (loadBtn) {
         loadBtn.disabled = false;
       }
