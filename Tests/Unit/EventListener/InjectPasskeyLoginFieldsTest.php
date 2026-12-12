@@ -12,6 +12,7 @@ namespace Netresearch\NrPasskeysFe\Tests\Unit\EventListener;
 use Netresearch\NrPasskeysFe\Configuration\FrontendConfiguration;
 use Netresearch\NrPasskeysFe\EventListener\InjectPasskeyLoginFields;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -30,6 +31,7 @@ final class InjectPasskeyLoginFieldsTest extends TestCase
     }
 
     #[Test]
+    #[DoesNotPerformAssertions]
     public function doesNothingForForeignEventObjects(): void
     {
         $subject = new InjectPasskeyLoginFields(new FrontendConfiguration(enableFePasskeys: true));
@@ -37,7 +39,6 @@ final class InjectPasskeyLoginFieldsTest extends TestCase
         // The listener parameter type is object; anything that is not the
         // felogin event must be ignored, which here means: no error.
         $subject->__invoke(new stdClass());
-        $this->expectNotToPerformAssertions();
     }
 
     #[Test]
