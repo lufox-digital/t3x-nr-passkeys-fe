@@ -56,25 +56,8 @@ final class SoftwarePasskeyLoginTest extends AbstractPasskeyFunctionalTestCase
                 'recovery_code',
             ),
         );
-        $key = openssl_pkey_new(
-            [
-                'private_key_type' => OPENSSL_KEYTYPE_EC,
-                'curve_name'       => 'prime256v1',
-            ],
-        );
-        self::assertInstanceOf(OpenSSLAsymmetricKey::class, $key);
-        $id         = random_bytes(32);
-        $userHandle = 'fixture-user-handle';
-        $credential = new FrontendCredential(
-            feUser: 99,
-            credentialId: $id,
-            publicKeyCose: $this->publicKey($key),
-            userHandle: $userHandle,
-            label: 'Functional test key',
-            siteIdentifier: 'home',
-            storagePid: 1,
-        );
-        $this->get(FrontendCredentialRepository::class)->save($credential);
+        [$key, $credential] = $this->registerCredential();
+
         $page = new InternalRequest(self::SITE);
         $list = $page->withQueryParameters(
             ['eID' => 'nr_passkeys_fe', 'action' => 'manageList'],
@@ -85,37 +68,7 @@ final class SoftwarePasskeyLoginTest extends AbstractPasskeyFunctionalTestCase
         );
         $form         = $this->executeFrontendSubRequest($page);
         $requestToken = $this->requestToken($form);
-        $options      = $this->json(
-            $this->executeFrontendSubRequest(
-                $page->withQueryParameters(
-                    ['eID' => 'nr_passkeys_fe', 'action' => 'loginOptions'],
-                ),
-            ),
-        );
-        self::assertIsArray($options['options']);
-        self::assertIsString($options['options']['challenge']);
-        self::assertIsString($options['challengeToken']);
-        $payload = [
-            'assertion' => $this->signedAssertion(
-                $key,
-                $id,
-                $userHandle,
-                $options['options']['challenge'],
-            ),
-            'challengeToken' => $options['challengeToken'],
-        ];
-        // InternalRequest applies form decoding to an unparsed POST body, including JSON.
-        $verify = $page
-            ->withQueryParameters(['eID' => 'nr_passkeys_fe', 'action' => 'loginVerify'])
-            ->withMethod('POST')
-            ->withHeader('Content-Type', 'application/json')
-            ->withBody(
-                (new StreamFactory())->createStream(
-                    json_encode($payload, JSON_THROW_ON_ERROR),
-                ),
-            )
-            ->withParsedBody($payload);
-        $verified = $this->json($this->executeFrontendSubRequest($verify));
+        $verified     = $this->json($this->verify($page, $key, $credential));
         self::assertIsString($verified['loginToken']);
         $login = $page
             ->withMethod('POST')
@@ -148,6 +101,102 @@ final class SoftwarePasskeyLoginTest extends AbstractPasskeyFunctionalTestCase
             $credential->getUid(),
             $managed['credentials'][0]['uid'],
         );
+    }
+
+    #[Test]
+    public function fiveBadSignaturesBlockAValidAssertionBelowTheRequestLimit(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/fe_users.csv');
+        $this->installLoginPage();
+        [$key, $credential] = $this->registerCredential();
+
+        $wrongKey = $this->newKey();
+        $page     = new InternalRequest(self::SITE);
+
+        // Each attempt has a fresh, valid challenge. Only the signing key
+        // differs. Six requests stay below the per-endpoint budget of ten.
+        for ($attempt = 0; $attempt < 5; ++$attempt) {
+            self::assertSame(401, $this->verify($page, $wrongKey, $credential)->getStatusCode());
+        }
+
+        $blocked = $this->verify($page, $key, $credential);
+        self::assertSame(401, $blocked->getStatusCode());
+        self::assertSame(
+            ['error' => 'Authentication failed'],
+            json_decode((string) $blocked->getBody(), true, flags: JSON_THROW_ON_ERROR),
+        );
+    }
+
+    private function newKey(): OpenSSLAsymmetricKey
+    {
+        $key = openssl_pkey_new(
+            [
+                'private_key_type' => OPENSSL_KEYTYPE_EC,
+                'curve_name'       => 'prime256v1',
+            ],
+        );
+        self::assertInstanceOf(OpenSSLAsymmetricKey::class, $key);
+
+        return $key;
+    }
+
+    /** @return array{OpenSSLAsymmetricKey, FrontendCredential} */
+    private function registerCredential(): array
+    {
+        $key        = $this->newKey();
+        $id         = random_bytes(32);
+        $userHandle = 'fixture-user-handle';
+        $credential = new FrontendCredential(
+            feUser: 99,
+            credentialId: $id,
+            publicKeyCose: $this->publicKey($key),
+            userHandle: $userHandle,
+            label: 'Functional test key',
+            siteIdentifier: 'home',
+            storagePid: 1,
+        );
+        $this->get(FrontendCredentialRepository::class)->save($credential);
+
+        return [$key, $credential];
+    }
+
+    private function verify(
+        InternalRequest $page,
+        OpenSSLAsymmetricKey $key,
+        FrontendCredential $credential,
+    ): ResponseInterface {
+        $options = $this->json(
+            $this->executeFrontendSubRequest(
+                $page->withQueryParameters(
+                    ['eID' => 'nr_passkeys_fe', 'action' => 'loginOptions'],
+                ),
+            ),
+        );
+        self::assertIsArray($options['options']);
+        self::assertIsString($options['options']['challenge']);
+        self::assertIsString($options['challengeToken']);
+        $payload = [
+            'assertion' => $this->signedAssertion(
+                $key,
+                $credential->getCredentialId(),
+                $credential->getUserHandle(),
+                $options['options']['challenge'],
+            ),
+            'challengeToken' => $options['challengeToken'],
+        ];
+        // InternalRequest applies form decoding to an unparsed POST body, including JSON.
+        $verify = $page
+            ->withQueryParameters(['eID' => 'nr_passkeys_fe', 'action' => 'loginVerify'])
+            ->withMethod('POST')
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody(
+                (new StreamFactory())->createStream(
+                    json_encode($payload, JSON_THROW_ON_ERROR),
+                ),
+            )
+            ->withParsedBody($payload);
+
+        return $this->executeFrontendSubRequest($verify);
     }
 
     private function installLoginPage(): void

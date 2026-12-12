@@ -1,0 +1,1 @@
+- Failed passkey assertions on the frontend eID login endpoint now count toward the configured lockout threshold for the credential owner and IP address. Unknown credentials share a separate counter per IP address.
