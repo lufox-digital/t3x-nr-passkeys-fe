@@ -34,13 +34,14 @@ to an older release line.
 
 | Version | Bug fixes          | Security fixes     |
 |---------|--------------------|--------------------|
-| 2.x     | :white_check_mark: | :white_check_mark: |
-| < 2.0   | :x:                | :x:                |
+| 3.x     | :white_check_mark: | :white_check_mark: |
+| < 3.0   | :x:                | :x:                |
 
 - **End of support:** a major release line `N.x` stops receiving bug fixes and
   security fixes on the day `(N+1).0.0` is released. From then on, the fix for
   a vulnerability is in the newest release only, and users of an older line
-  upgrade to it. The 1.x line ended with the release of 2.0.0 on 2026-09-30.
+  upgrade to it. The 2.x line ended with the release of 3.0.0 on 2026-12-12, and the
+  1.x line with the release of 2.0.0 on 2026-09-30.
 - **Upgrading:** the [changelog](Documentation/Changelog/Index.rst) lists the
   breaking changes of each release with the upgrade step they need.
 - **Getting support:** questions and bug reports go to the

@@ -1,5 +1,0 @@
-- The demo pages use the Lufox design.
-- The frontend login no longer ships a brand colour. Its buttons and icons use the site's Bootstrap primary colour (`--bs-primary`) and fall back to `#0D6EFD`.
-- The logout button is Bootstrap's `btn-outline-danger` with a darker red label (`#B02A37`).
-- The login card keeps its fixed light surfaces.
-- Integrators who want the former teal set `--nr-passkeys-fe-primary`. `#257880` keeps white button labels above 4.5:1 (5.2:1); the former `#2F99A4` reaches only 3.4:1.

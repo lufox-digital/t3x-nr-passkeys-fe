@@ -9,6 +9,83 @@
 Changelog
 =========
 
+Version 3.0.0
+=============
+
+*Site-bound passkeys, enrollment notices and backup eligibility*
+
+Breaking / Important
+--------------------
+
+- **Update the backend extension first.** This release requires
+  ``netresearch/nr-passkeys-be`` 1.1.0 or later, the backend version with
+  the site binding. Run the database schema update, drain the old PHP
+  workers and let open registration and login ceremonies finish or expire
+  before the new version serves requests.
+
+- **A frontend account's storage folder must belong to the site.** For a
+  user folder that several sites share, list its page ID in the site
+  setting ``nr_passkeys_fe.userStoragePids`` on each of these sites. See
+  :ref:`Multi-Site <multi-site>`.
+
+- **Recovery codes belong to one site.** Old codes without a site are
+  assigned only to the site whose page tree holds the user's storage
+  folder. Accounts in a shared folder outside a site have no usable code
+  after the update: give them a working passkey or a supervised recovery
+  and issue new codes before the update.
+
+- **Fresh login on enforced sites.** On a site that enforces passkeys, an
+  existing session without a passkey or recovery-code login on that site
+  needs a fresh login.
+
+Security
+--------
+
+- **Login, management and recovery are bound to the site.** Each
+  authentication step checks that the selected frontend account and the
+  request belong to the trusted site. Credentials, ceremonies and recovery
+  codes carry their site, and registration and login use the site's
+  WebAuthn policy. Sensitive management operations require a recent
+  authentication, requests are checked for method and origin, and
+  administrative actions use TYPO3 sudo mode.
+
+- **No unpatched Symfony serializer.** A Composer conflict keeps
+  ``symfony/serializer`` off the 8.0 line, which has no fix for the Symfony
+  advisories of 2026-11-04.
+
+Features
+--------
+
+- **Enrollment notice.** The account owner receives a plain-text security
+  notice in English, German or French after a passkey enrollment.
+
+- **Backup eligibility.** The backend user record and the frontend
+  administration dashboard show whether a credential is backup eligible,
+  device-bound or of unknown eligibility.
+
+- **German and French labels** for the backend records, fields, plugins
+  and module, and for the passkey list and recovery-code dialogs.
+
+Bugfixes
+--------
+
+- **Login widgets on one page stay apart.** Each felogin or standalone
+  passkey widget renders its own control IDs, labels and recovery links.
+
+- **Dark pages.** The management and enrollment plugins take their colours
+  from the site's Bootstrap 5.3 colour variables, so their texts stay
+  readable on a dark page.
+
+Other
+-----
+
+- **Lufox.** The demo pages use the Lufox design, and TER and Packagist
+  name Lufox Digital GmbH. The frontend login uses the site's Bootstrap
+  primary colour instead of a brand colour.
+
+- **Changelog fragments.** ``CHANGELOG.md`` lists every release; pull
+  requests add their entries as fragments in ``changelog.d/``.
+
 Version 2.0.1
 =============
 

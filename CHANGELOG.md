@@ -14,6 +14,57 @@ describes 0.1.0 and the versions from 0.5.0 in full.
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-12
+
+### Upgrading from 2.0
+
+- Update `netresearch/nr-passkeys-be` to 1.1.0 or later first. This release requires `^1.1`, the backend version with the site binding of [nr-passkeys-be#195](https://github.com/lufox-digital/t3x-nr-passkeys-be/pull/195).
+- Run the database schema update. It adds the site and folder columns of credentials and recovery codes and the nullable backup-eligibility column of credentials.
+- Drain the old PHP workers and let open registration and login ceremonies finish or expire before the new version serves requests.
+- A frontend account's storage folder must belong to the page tree of the request's site. For a user folder that several sites share, list its page ID in the site setting `nr_passkeys_fe.userStoragePids` on each of these sites.
+- Recovery codes without a site are assigned only to the site whose page tree holds the user's storage folder. Accounts in a shared folder outside a site have no usable recovery code after the update: before the update, give them a working passkey or a supervised recovery and issue new codes. Generate a separate set on each site where recovery is enabled.
+- On a site that enforces passkeys, an existing session without a passkey or recovery-code login on that site needs a fresh login.
+
+### Security
+
+- Passkey login, credential management and recovery are bound to the TYPO3 site. Each authentication step checks that the selected frontend account and the request belong to the trusted site; credentials, ceremonies and recovery codes carry their site, and registration and login use the site's WebAuthn policy. Sensitive management operations require a recent authentication, requests are checked for method and origin, and administrative actions use TYPO3 sudo mode. Before, these steps did not check the site ([#117](https://github.com/lufox-digital/t3x-nr-passkeys-fe/pull/117)).
+- A Composer `conflict` on `symfony/serializer >=8.0,<8.1` keeps dependency resolution off the 8.0 line, which has no fix for the Symfony advisories CVE-2026-118515, GHSA-pxj9-jh84-vhm5 and GHSA-hqp2-7rr8-hf26 ([#111](https://github.com/lufox-digital/t3x-nr-passkeys-fe/pull/111)).
+
+### Added
+
+- `CHANGELOG.md` lists the changes of every release in the Keep a Changelog format. A pull request adds its entry as a fragment in `changelog.d/`, which `composer ci:test:changelog` checks and the release commit collects with `composer changelog:collect`.
+
+- German and French translations for the record, field and plugin labels in the backend (`locallang_db.xlf`) and for the backend module name and description (`locallang_mod.xlf`). Backend users with German or French as their language no longer see these labels in English.
+
+- The account owner receives a plain-text security notice in English, German or French after a passkey enrollment. A missing address or a failed delivery leaves the new credential stored ([#121](https://github.com/lufox-digital/t3x-nr-passkeys-fe/pull/121)).
+- The backend user record and the frontend administration dashboard show whether a credential is backup eligible, device-bound or of unknown eligibility. Registration stores the validated WebAuthn backup-eligibility flag; credentials registered before stay unknown ([#123](https://github.com/lufox-digital/t3x-nr-passkeys-fe/pull/123)).
+- The manual has a Multi-Site page on site-bound credentials, shared user folders and the recovery-code rollout ([#117](https://github.com/lufox-digital/t3x-nr-passkeys-fe/pull/117)).
+
+### Changed
+
+- The demo pages use the Lufox design.
+- The frontend login no longer ships a brand colour. Its buttons and icons use the site's Bootstrap primary colour (`--bs-primary`) and fall back to `#0D6EFD`.
+- The logout button is Bootstrap's `btn-outline-danger` with a darker red label (`#B02A37`).
+- The login card keeps its fixed light surfaces.
+- Integrators who want the former teal set `--nr-passkeys-fe-primary`. `#257880` keeps white button labels above 4.5:1 (5.2:1); the former `#2F99A4` reaches only 3.4:1.
+
+- The tests use the `#[DoesNotPerformAssertions]` attribute instead of the soft-deprecated `expectNotToPerformAssertions()`.
+
+- `composer.json` requires `netresearch/nr-passkeys-be: ^1.1` and TYPO3 13.4.20 or later on the 13.4 line; `ext_emconf.php` requires `nr_passkeys_be` 1.1.0 or later.
+- `ext_emconf.php` and `composer.json` name Lufox Digital GmbH as the author, with the homepage https://www.lufox.de/, so TER and Packagist show the new company. The repository links point to `lufox-digital`.
+- The CI test matrix includes PHP 8.6 ([#125](https://github.com/lufox-digital/t3x-nr-passkeys-fe/pull/125)), and the shared Netresearch workflows are called at `@main` again ([#124](https://github.com/lufox-digital/t3x-nr-passkeys-fe/pull/124)).
+
+### Fixed
+
+- The passkey list in the frontend user record (badge, status, created, last used, site, AAGUID) reads its labels from `locallang_db.xlf` again. The nine `admin.fe_passkeys.*` keys it looks up were missing there, so it always showed the English text written into the code; they now exist in English, German and French.
+
+- The recovery code dialogs of the self-service management page (confirm, success and error messages for generating new codes) are now translated into German and French; they were shown in English.
+
+- The management and enrollment plugins, with the enrollment success message and the recovery codes, take their text, surface and border colours from the site's Bootstrap 5.3 colour variables (`--bs-body-color`, `--bs-body-bg`, `--bs-secondary-color`, `--bs-tertiary-bg`, `--bs-border-color`), so their texts stay readable on a page with `data-bs-theme="dark"` ([#147](https://github.com/lufox-digital/t3x-nr-passkeys-fe/issues/147)). The warning and notice boxes in these plugins keep their fixed light colours, and so does the login card. A site without these variables sees the same colours as before.
+- A dark site without Bootstrap 5.3 still shows dark plugin texts on its dark page. Such a site sets `color: var(--bs-body-color)` and the five variables above on `.nr-passkeys-fe-management` and `.nr-passkeys-fe-enrollment`; these selectors do not reach the login card. Setting `--nr-passkeys-fe-text` or the other `--nr-passkeys-fe-*` variables on `:root` instead would also turn the login card's text light.
+
+- Each felogin or standalone passkey login widget renders its own control IDs, label and ARIA associations and recovery links, so tab switching, keyboard navigation and recovery focus stay in the current widget on a page with several widgets. The logout button uses the TYPO3 translation, and its decorative icons are hidden from assistive technology ([#120](https://github.com/lufox-digital/t3x-nr-passkeys-fe/pull/120)).
+
 ## [2.0.1] - 2026-10-31
 
 ### Changed
@@ -208,7 +259,8 @@ describes 0.1.0 and the versions from 0.5.0 in full.
 
 - Initial release: passkey-first frontend login, felogin integration, self-service management, recovery codes, per-site RP ID, per-group enforcement, post-login enrollment interstitial, backend admin module and seven PSR-14 events.
 
-[Unreleased]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v2.0.1...v3.0.0
 [2.0.1]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v1.0.0...v1.0.1
