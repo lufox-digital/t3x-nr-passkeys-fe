@@ -33,7 +33,7 @@ required.
 
 - PHP 8.2+
 - TYPO3 v13.4 LTS or v14.3 LTS
-- `netresearch/nr-passkeys-be` ^1.0 (installed automatically)
+- `netresearch/nr-passkeys-be` ^1.1 (installed automatically)
 - HTTPS (required by WebAuthn; `localhost` works for development)
 
 ### DDEV Quick Start

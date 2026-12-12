@@ -1,1 +1,0 @@
-- `CHANGELOG.md` lists the changes of every release in the Keep a Changelog format. A pull request adds its entry as a fragment in `changelog.d/`, which `composer ci:test:changelog` checks and the release commit collects with `composer changelog:collect`.

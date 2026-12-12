@@ -1,1 +1,0 @@
-- German and French translations for the record, field and plugin labels in the backend (`locallang_db.xlf`) and for the backend module name and description (`locallang_mod.xlf`). Backend users with German or French as their language no longer see these labels in English.
