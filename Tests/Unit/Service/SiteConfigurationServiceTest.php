@@ -12,6 +12,7 @@ namespace Netresearch\NrPasskeysFe\Tests\Unit\Service;
 use Netresearch\NrPasskeysFe\Configuration\FrontendConfiguration;
 use Netresearch\NrPasskeysFe\Service\SiteConfigurationService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
@@ -186,6 +187,23 @@ final class SiteConfigurationServiceTest extends TestCase
     public function legacyBooleanFalsePreservesTheDisabledSitePolicy(): void
     {
         $site = $this->createSiteWithSettings(['nr_passkeys_fe' => ['enforcementLevel' => false]], 'https://example.com/');
+        self::assertSame('off', $this->subject->getEnforcementLevel($site));
+    }
+
+    /**
+     * @return iterable<string, array{string|null}>
+     */
+    public static function emptyEnforcementLevels(): iterable
+    {
+        yield 'empty string' => [''];
+        yield 'YAML key without a value' => [null];
+    }
+
+    #[Test]
+    #[DataProvider('emptyEnforcementLevels')]
+    public function anEmptyEnforcementLevelCountsAsOff(?string $level): void
+    {
+        $site = $this->createSiteWithSettings(['nr_passkeys_fe' => ['enforcementLevel' => $level]], 'https://example.com/');
         self::assertSame('off', $this->subject->getEnforcementLevel($site));
     }
 

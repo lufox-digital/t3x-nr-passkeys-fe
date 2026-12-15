@@ -87,6 +87,54 @@ final class FrontendEnforcementServiceTest extends TestCase
     }
 
     #[Test]
+    public function anEmptyGroupLevelCountsAsOff(): void
+    {
+        $this->siteConfigService->method('getEnforcementLevel')->willReturn('off');
+        $this->setupDbQueries(
+            ['uid' => 1, 'usergroup' => '3', 'passkey_grace_period_start' => 0],
+            [['uid' => 3, 'passkey_enforcement' => '', 'passkey_grace_period_days' => 14]],
+        );
+
+        $status = $this->subject->getStatus(1, 'main', $this->site);
+
+        self::assertSame('off', $status->effectiveLevel);
+        self::assertSame('off', $status->groupLevel);
+    }
+
+    #[Test]
+    public function anEmptyGroupLevelDoesNotWeakenAnotherGroup(): void
+    {
+        $this->siteConfigService->method('getEnforcementLevel')->willReturn('off');
+        $this->setupDbQueries(
+            ['uid' => 1, 'usergroup' => '3,4', 'passkey_grace_period_start' => 0],
+            [
+                ['uid' => 3, 'passkey_enforcement' => 'required', 'passkey_grace_period_days' => 14],
+                ['uid' => 4, 'passkey_enforcement' => '', 'passkey_grace_period_days' => 0],
+            ],
+        );
+
+        $status = $this->subject->getStatus(1, 'main', $this->site);
+
+        self::assertSame('required', $status->effectiveLevel);
+        self::assertSame('required', $status->groupLevel);
+        self::assertSame(14, $status->graceDays);
+    }
+
+    #[Test]
+    public function aGroupLevelThatIsNotAStringPreventsAPolicyDecision(): void
+    {
+        $this->siteConfigService->method('getEnforcementLevel')->willReturn('off');
+        $this->setupDbQueries(
+            ['uid' => 1, 'usergroup' => '3', 'passkey_grace_period_start' => 0],
+            [['uid' => 3, 'passkey_enforcement' => 3, 'passkey_grace_period_days' => 14]],
+        );
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Invalid passkey enforcement policy');
+        $this->subject->getStatus(1, 'main', $this->site);
+    }
+
+    #[Test]
     public function getStatusReturnsOffWhenSiteAndGroupAreOff(): void
     {
         $this->siteConfigService->method('getEnforcementLevel')->willReturn('off');

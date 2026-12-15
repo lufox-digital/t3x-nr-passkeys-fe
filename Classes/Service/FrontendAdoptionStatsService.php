@@ -217,7 +217,9 @@ final readonly class FrontendAdoptionStatsService
         foreach ($groups as $group) {
             $groupUid    = (string) (int) ($group['uid'] ?? 0);
             $groupTitle  = is_string($group['title'] ?? null) ? $group['title'] : '';
-            $enforcement = is_string($group['passkey_enforcement'] ?? null) ? $group['passkey_enforcement'] : 'off';
+            $enforcement = is_string($group['passkey_enforcement'] ?? null) && $group['passkey_enforcement'] !== ''
+                ? $group['passkey_enforcement']
+                : 'off';
 
             $stats[$groupUid] = [
                 'groupName'    => $groupTitle,
