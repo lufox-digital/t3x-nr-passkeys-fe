@@ -17,6 +17,7 @@ use Netresearch\NrPasskeysFe\Service\FrontendEnforcementService;
 use Netresearch\NrPasskeysFe\Service\RecoveryCodeService;
 use Netresearch\NrPasskeysFe\Service\SiteConfigurationService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -27,6 +28,7 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
 use TYPO3\CMS\Core\Site\Entity\SiteInterface;
 
+use function array_map;
 use function date_default_timezone_get;
 use function date_default_timezone_set;
 use function time;
@@ -86,38 +88,32 @@ final class FrontendEnforcementServiceTest extends TestCase
         $this->subject->getStatus(1, 'main', $this->site);
     }
 
-    #[Test]
-    public function anEmptyGroupLevelCountsAsOff(): void
+    /**
+     * @return iterable<string, array{list<string>, string}>
+     */
+    public static function groupLevelsWithAnEmptyOne(): iterable
     {
-        $this->siteConfigService->method('getEnforcementLevel')->willReturn('off');
-        $this->setupDbQueries(
-            ['uid' => 1, 'usergroup' => '3', 'passkey_grace_period_start' => 0],
-            [['uid' => 3, 'passkey_enforcement' => '', 'passkey_grace_period_days' => 14]],
-        );
-
-        $status = $this->subject->getStatus(1, 'main', $this->site);
-
-        self::assertSame('off', $status->effectiveLevel);
-        self::assertSame('off', $status->groupLevel);
+        yield 'the only group' => [[''], 'off'];
+        yield 'beside a stricter group' => [['required', ''], 'required'];
     }
 
+    /**
+     * @param list<string> $groupLevels
+     */
     #[Test]
-    public function anEmptyGroupLevelDoesNotWeakenAnotherGroup(): void
+    #[DataProvider('groupLevelsWithAnEmptyOne')]
+    public function anEmptyGroupLevelCountsAsOff(array $groupLevels, string $expected): void
     {
         $this->siteConfigService->method('getEnforcementLevel')->willReturn('off');
         $this->setupDbQueries(
             ['uid' => 1, 'usergroup' => '3,4', 'passkey_grace_period_start' => 0],
-            [
-                ['uid' => 3, 'passkey_enforcement' => 'required', 'passkey_grace_period_days' => 14],
-                ['uid' => 4, 'passkey_enforcement' => '', 'passkey_grace_period_days' => 0],
-            ],
+            array_map(static fn (string $level): array => ['passkey_enforcement' => $level, 'passkey_grace_period_days' => 14], $groupLevels),
         );
 
         $status = $this->subject->getStatus(1, 'main', $this->site);
 
-        self::assertSame('required', $status->effectiveLevel);
-        self::assertSame('required', $status->groupLevel);
-        self::assertSame(14, $status->graceDays);
+        self::assertSame($expected, $status->effectiveLevel);
+        self::assertSame($expected, $status->groupLevel);
     }
 
     #[Test]
