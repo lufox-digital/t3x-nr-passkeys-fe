@@ -88,7 +88,6 @@ final class EnforcementFuzzTest extends TestCase
      */
     public static function invalidLevelStringProvider(): iterable
     {
-        yield 'empty string' => [''];
         yield 'uppercase OFF' => ['OFF'];
         yield 'uppercase ENFORCED' => ['ENFORCED'];
         yield 'typo' => ['enfource'];

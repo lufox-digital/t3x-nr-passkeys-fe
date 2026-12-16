@@ -109,6 +109,7 @@ final class FrontendAdoptionStatsServiceTest extends TestCase
             groups: [
                 ['uid' => 1, 'title' => 'Editors', 'passkey_enforcement' => 'required'],
                 ['uid' => 2, 'title' => 'Readers', 'passkey_enforcement' => 'off'],
+                ['uid' => 3, 'title' => 'Guests', 'passkey_enforcement' => ''],
             ],
             usersPerGroup: [1 => 40, 2 => 60],
             usersWithPasskeysPerGroup: [1 => 20, 2 => 10],
@@ -128,6 +129,9 @@ final class FrontendAdoptionStatsServiceTest extends TestCase
         self::assertSame(60, $stats->perGroupStats['2']['userCount']);
         self::assertSame(10, $stats->perGroupStats['2']['withPasskeys']);
         self::assertSame('off', $stats->perGroupStats['2']['enforcement']);
+
+        // The dashboard lists and filters a group without a stored level as "off".
+        self::assertSame('off', $stats->perGroupStats['3']['enforcement']);
     }
 
     #[Test]

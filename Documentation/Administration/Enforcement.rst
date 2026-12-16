@@ -48,7 +48,9 @@ The effective enforcement level for a user is determined by:
    setting (see :ref:`site-configuration`).
 2. **User group overrides** -- Each frontend user group can have an
    enforcement level. The strictest level across all groups the user
-   belongs to wins.
+   belongs to wins. A group whose stored level is empty counts as ``off``;
+   any other unknown value is invalid, and password logins of the group's
+   members are refused.
 3. **Grace period** -- The shortest grace period across applicable
    groups wins.
 

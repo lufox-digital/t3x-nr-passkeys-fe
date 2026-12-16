@@ -1,0 +1,1 @@
+- A frontend user group or site whose stored passkey enforcement level is empty counts as `off` again. Since 3.0.0, members of such a group could not log in with a password, and pages failed for users who were already logged in. An unknown non-empty level is still refused.

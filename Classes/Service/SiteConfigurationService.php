@@ -91,14 +91,15 @@ final readonly class SiteConfigurationService
      * Get the enforcement level configured at site level.
      *
      * Reads `nr_passkeys_fe.enforcementLevel` from site settings.
-     * Defaults to 'off' when not configured.
+     * Defaults to 'off' when not configured or empty.
      */
     public function getEnforcementLevel(SiteInterface $site): string
     {
         $level = self::setting($site, 'enforcementLevel', 'off');
 
         // Older YAML parsers can store an unquoted 'off' as boolean false.
-        if ($level === false) {
+        // An empty value (null for a YAML key without one) means "not set".
+        if (in_array($level, [false, null, ''], true)) {
             return 'off';
         }
 

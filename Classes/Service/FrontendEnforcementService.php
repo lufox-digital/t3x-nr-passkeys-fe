@@ -265,9 +265,15 @@ final class FrontendEnforcementService
         $effectiveGraceDays = 0;
 
         foreach ($groups as $group) {
-            $enforcementValue = $group['passkey_enforcement'] ?? 'off';
-            $level            = is_string($enforcementValue) ? $enforcementValue : '';
-            $levelSeverity    = $this->levelSeverity($level);
+            // An empty value means "not set", as in the site configuration.
+            $enforcementValue = $group['passkey_enforcement'] ?? '';
+            if ($enforcementValue === '') {
+                $enforcementValue = 'off';
+            }
+
+            // Any other unknown value must not weaken the policy: levelSeverity() refuses it.
+            $level         = is_string($enforcementValue) ? $enforcementValue : '';
+            $levelSeverity = $this->levelSeverity($level);
 
             $graceDaysValue = $group['passkey_grace_period_days'] ?? 0;
             $graceDays      = is_numeric($graceDaysValue) ? (int) $graceDaysValue : 0;

@@ -129,4 +129,16 @@ final class FrontendAdoptionStatsServiceTest extends AbstractPasskeyFunctionalTe
         self::assertSame(1, $stats->perGroupStats['3']['userCount']);
         self::assertSame(0, $stats->perGroupStats['3']['withPasskeys']);
     }
+
+    #[Test]
+    public function getStatsReportsAnEmptyEnforcementLevelAsOff(): void
+    {
+        $this->getConnectionPool()
+            ->getConnectionForTable('fe_groups')
+            ->update('fe_groups', ['passkey_enforcement' => ''], ['uid' => 1]);
+
+        $stats = $this->subject->getStats();
+
+        self::assertSame('off', $stats->perGroupStats['1']['enforcement']);
+    }
 }

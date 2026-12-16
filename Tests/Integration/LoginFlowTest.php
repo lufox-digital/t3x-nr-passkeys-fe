@@ -16,6 +16,7 @@ use Netresearch\NrPasskeysFe\Service\FrontendEnforcementService;
 use Netresearch\NrPasskeysFe\Service\RecoveryCodeService;
 use Netresearch\NrPasskeysFe\Tests\AbstractPasskeyFunctionalTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Cache\Backend\TransientMemoryBackend;
 use TYPO3\CMS\Core\Cache\CacheManager;
@@ -169,6 +170,38 @@ final class LoginFlowTest extends AbstractPasskeyFunctionalTestCase
         $result = $service->authUser(['uid' => 1, 'username' => 'testuser1']);
 
         self::assertSame(100, $result, 'authUser must return 100 (continue) when no passkey payload and enforcement is off');
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function storedGroupLevelsAndPasswordLoginResults(): iterable
+    {
+        yield 'empty, login continues' => ['', 100];
+        yield 'unknown, login refused' => ['enfource', 0];
+    }
+
+    #[Test]
+    #[DataProvider('storedGroupLevelsAndPasswordLoginResults')]
+    public function passwordLoginWithAGroupLevelTheTcaDoesNotOffer(string $storedLevel, int $expected): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('fe_groups')->insert('fe_groups', [
+            'uid'                 => 102,
+            'pid'                 => 1,
+            'title'               => 'Test Group',
+            'passkey_enforcement' => $storedLevel,
+        ]);
+        $this->getConnectionPool()->getConnectionForTable('fe_users')->update('fe_users', ['usergroup' => '102'], ['uid' => 1]);
+
+        $service = new PasskeyFrontendAuthenticationService();
+        $service->initAuth(
+            'authUserFE',
+            ['uname' => 'testuser1', 'uident' => 'plaintext-password', 'status' => 'login'],
+            ['request' => (new ServerRequest())->withAttribute('site', $this->makeSiteWithSettings())],
+            null,
+        );
+
+        self::assertSame($expected, $service->authUser(['uid' => 1, 'username' => 'testuser1']));
     }
 
     // ---------------------------------------------------------------

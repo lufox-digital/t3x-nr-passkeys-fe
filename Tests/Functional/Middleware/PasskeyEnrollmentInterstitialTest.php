@@ -96,6 +96,18 @@ final class PasskeyEnrollmentInterstitialTest extends AbstractPasskeyFunctionalT
         self::assertSame($start, $this->graceStartOf(4));
     }
 
+    #[Test]
+    public function aGroupWithAnEmptyEnforcementLevelDoesNotBreakThePage(): void
+    {
+        $connectionPool = $this->get(ConnectionPool::class);
+        $connectionPool->getConnectionForTable('fe_groups')
+            ->insert('fe_groups', ['uid' => 900, 'pid' => 1, 'title' => 'Level never set', 'passkey_enforcement' => '']);
+        $connectionPool->getConnectionForTable('fe_users')
+            ->update('fe_users', ['usergroup' => '900'], ['uid' => 5]);
+
+        self::assertSame(200, $this->process(5, '/news')->getStatusCode());
+    }
+
     private function process(int $feUserUid, string $path, string $enrollmentUrl = 'https://example.com/enrollment'): ResponseInterface
     {
         $subject = new PasskeyEnrollmentInterstitial(
