@@ -14,8 +14,11 @@ return [
     'frontend' => [
         'nr-passkeys-fe/public-route-resolver' => [
             'target' => PasskeyPublicRouteResolver::class,
+            // TYPO3 declares no order between the site resolver and the eID
+            // handler. The eID endpoints of this extension read the site from
+            // the request, so this middleware sits between the two.
             'after'  => ['typo3/cms-frontend/site'],
-            'before' => ['typo3/cms-frontend/authentication'],
+            'before' => ['typo3/cms-frontend/eid', 'typo3/cms-frontend/authentication'],
         ],
         'nr-passkeys-fe/enrollment-interstitial' => [
             'target' => PasskeyEnrollmentInterstitial::class,

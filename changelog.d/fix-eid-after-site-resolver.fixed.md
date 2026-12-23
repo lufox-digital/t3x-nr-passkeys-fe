@@ -1,0 +1,1 @@
+- The passkey endpoints work again together with nr_passkeys_be 1.2.0 and later. Its frontend middleware moved TYPO3's eID handler in front of the site resolver, so signing in with a passkey answered 500 ("Internal error") and managing passkeys answered 403 ("A configured site is required"). This extension now declares that the site is resolved first.
