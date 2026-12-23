@@ -25,11 +25,11 @@ has no file of its own:
 - [Secret management](https://github.com/lufox-digital/.github/blob/main/SECURITY.md#secret-management): where CI and release credentials are stored, who may use them, and when they are rotated.
 - [Access roster](https://github.com/lufox-digital/.github/blob/main/docs/access-roster.md): every account with admin, maintain or write access to this repository, by role.
 
-Review assignment in this repository is [.github/CODEOWNERS](.github/CODEOWNERS):
-every path is owned by the `@lufox-digital/typo3` team. A pull request into
-`main` needs one approving review, signed commits and the required status
-checks. Supported versions and the vulnerability reporting process are in
-[SECURITY.md](SECURITY.md).
+[.github/CODEOWNERS](.github/CODEOWNERS) assigns no owner, so no person or
+team is requested for review automatically. To ask for a review, name a
+person on the pull request. A pull request into `main` needs one approving
+review, signed commits and the required status checks. Supported versions
+and the vulnerability reporting process are in [SECURITY.md](SECURITY.md).
 
 These dependency and static-security checks run on every pull request
 (`.github/workflows/checks.yml` and the reusable workflows it calls):
