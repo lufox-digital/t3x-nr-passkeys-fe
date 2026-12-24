@@ -1,1 +1,0 @@
-- Administrators can search frontend users by username, name or email and open their credentials from a paginated overview of passkeys, last use, unused recovery codes and grace period start dates.
