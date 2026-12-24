@@ -9,6 +9,44 @@
 Changelog
 =========
 
+Version 3.1.0
+=============
+
+*Passkey sign-in with nr_passkeys_be 1.2.0 to 1.4.0, frontend user search*
+
+Upgrading from 3.0
+------------------
+
+- No database or configuration change is needed. Clear all caches after the
+  update.
+
+Bugfixes
+--------
+
+- **Passkey endpoints with nr_passkeys_be 1.2.0 and later.** Signing in with a
+  passkey answered 500 ("Internal error") and managing passkeys answered 403
+  ("A configured site is required"). The frontend middleware of
+  nr_passkeys_be moved TYPO3's eID handler in front of the site resolver.
+  This extension now declares that the site is resolved first.
+
+- **Lockout.** Failed passkey assertions on the frontend eID login endpoint
+  count toward the configured lockout threshold for the credential owner and
+  IP address. Unknown credentials share a separate counter per IP address.
+
+- **Empty enforcement level.** A frontend user group or site whose stored
+  passkey enforcement level is empty counts as ``off`` again. Since 3.0.0,
+  members of such a group could not log in with a password, and pages failed
+  for users who were already logged in. An unknown non-empty level is still
+  refused.
+
+Features
+--------
+
+- **Frontend user search.** Administrators can search frontend users by
+  username, name or email and open their credentials from a paginated
+  overview of passkeys, last use, unused recovery codes and grace period
+  start dates.
+
 Version 3.0.0
 =============
 

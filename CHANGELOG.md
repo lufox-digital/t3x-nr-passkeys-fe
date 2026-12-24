@@ -14,6 +14,24 @@ describes 0.1.0 and the versions from 0.5.0 in full.
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-24
+
+### Upgrading from 3.0
+
+- No database or configuration change is needed. Clear all caches after the update.
+
+### Added
+
+- Administrators can search frontend users by username, name or email and open their credentials from a paginated overview of passkeys, last use, unused recovery codes and grace period start dates.
+
+### Fixed
+
+- The passkey endpoints work again together with nr_passkeys_be 1.2.0 and later. Its frontend middleware moved TYPO3's eID handler in front of the site resolver, so signing in with a passkey answered 500 ("Internal error") and managing passkeys answered 403 ("A configured site is required"). This extension now declares that the site is resolved first.
+
+- Failed passkey assertions on the frontend eID login endpoint now count toward the configured lockout threshold for the credential owner and IP address. Unknown credentials share a separate counter per IP address.
+
+- A frontend user group or site whose stored passkey enforcement level is empty counts as `off` again. Since 3.0.0, members of such a group could not log in with a password, and pages failed for users who were already logged in. An unknown non-empty level is still refused.
+
 ## [3.0.0] - 2026-12-12
 
 ### Upgrading from 2.0
@@ -259,7 +277,8 @@ describes 0.1.0 and the versions from 0.5.0 in full.
 
 - Initial release: passkey-first frontend login, felogin integration, self-service management, recovery codes, per-site RP ID, per-group enforcement, post-login enrollment interstitial, backend admin module and seven PSR-14 events.
 
-[Unreleased]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v2.0.1...v3.0.0
 [2.0.1]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v1.0.1...v2.0.0
