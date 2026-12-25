@@ -22,7 +22,8 @@ caller of a central reusable in `lufox-digital/typo3-ci-workflows` or
 | File | Trigger | Purpose (reusable called) |
 |------|---------|---------------------------|
 | `ci.yml` | push main, PR, merge_group, weekly | Test matrix via typo3-ci-workflows `ci.yml` |
-| `checks.yml` | push main, PR, merge_group, weekly | Security+quality bundle with `All security checks` gate: TYPO3 security checks (Composer Audit, Opengrep), Betterleaks, zizmor, fuzz tests, PHP licence audit, CodeQL (`languages: auto`: workflows and JavaScript/TypeScript; CodeQL has no PHP analyser), OpenSSF Scorecard (push to main and schedule), dependency review and PR quality gates (pull requests) |
+| `checks.yml` | push main, PR, merge_group, weekly | Security+quality bundle with `All security checks` gate: Opengrep, Betterleaks, zizmor, PHP checks (Composer Audit, licence check, fuzz tests), CodeQL (`languages: auto`: workflows and JavaScript/TypeScript; CodeQL has no PHP analyser), OpenSSF Scorecard (push to main and schedule), dependency review (pull requests) |
+| `pr-quality.yml` | PR, including `ready_for_review` | PR size check and auto-approval |
 | `check-template-drift.yml` | push, PR, merge_group | Enforces checks.yml matches the org template |
 | `docs.yml` | push, PR, merge_group, dispatch | Docs render check (typo3-ci-workflows `docs.yml`) |
 | `js-tests.yml` | push main, PR, merge_group, dispatch | Vitest suite (`npm run test:js`) via the shared `node-test.yml`; coverage to Codecov flag `js` |
