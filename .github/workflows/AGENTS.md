@@ -36,7 +36,7 @@ caller of a central reusable in `lufox-digital/typo3-ci-workflows` or
 
 `ci.yml` calls `lufox-digital/typo3-ci-workflows/.github/workflows/ci.yml@main` with:
 - PHP 8.2 / 8.3 / 8.4 / 8.5 / 8.6 × TYPO3 `^13.4` / `^14.3`
-- Functional tests enabled against MySQL
+- Functional tests enabled against SQLite, and MySQL in one cell per TYPO3 version; unit and functional tests of a cell share one job (`compact-jobs`)
 - Coverage upload to Codecov (`CODECOV_TOKEN` secret)
 
 The reusable runs CGL (followed by the changelog fragment check,

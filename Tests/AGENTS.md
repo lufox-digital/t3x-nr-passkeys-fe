@@ -15,7 +15,7 @@ integration, fuzz), PHPat architecture rules, Vitest JS tests, Playwright E2E.
 
 ## Setup
 
-- PHP suites: `composer install` is enough for unit/fuzz; functional needs a database, which the shared runner provides in containers: `composer ci:test:php:functional` runs it on SQLite (the runner's default), `Build/Scripts/runTests.sh -s functional -d mysql` on MySQL, the database CI uses.
+- PHP suites: `composer install` is enough for unit/fuzz; functional needs a database, which the shared runner provides in containers: `composer ci:test:php:functional` runs it on SQLite (the runner's default), `Build/Scripts/runTests.sh -s functional -d mysql` on MySQL. CI uses SQLite, and MySQL in one cell per TYPO3 version.
 - JS/E2E suites: `npm install` at the repo root (`vitest.config.js` lives there).
 - E2E needs no DDEV: `Build/Scripts/runTests.sh -s e2e` installs its own TYPO3 in containers.
 
@@ -50,7 +50,7 @@ composer ci:test:php:fuzz
 # Functional + integration tests on SQLite (the runner's default database)
 composer ci:test:php:functional
 
-# The same suite on MySQL, as CI runs it (the runner starts MySQL in a container)
+# The same suite on MySQL (the runner starts MySQL in a container)
 Build/Scripts/runTests.sh -s functional -d mysql
 
 # All PHP tests (unit + functional)
@@ -88,7 +88,7 @@ composer ci:mutation
 - Data providers: use `#[DataProvider]` attribute (PHPUnit 10+)
 
 ### Functional and Integration Tests
-- Require the TYPO3 testing framework bootstrapped with a database; CI uses MySQL (`functional-test-db: 'mysql'` in `.github/workflows/ci.yml`)
+- Require the TYPO3 testing framework bootstrapped with a database; CI uses SQLite, and MySQL in one cell per TYPO3 version (`functional-db-matrix` in `.github/workflows/ci.yml`)
 - Run locally with `composer ci:test:php:functional` (SQLite) or `Build/Scripts/runTests.sh -s functional -d mysql` (MySQL); both run in containers, no database installation or DDEV is needed
 - Use `DatabaseConnectionTrait` for database access
 - Isolate each test with fixture loading / teardown
@@ -166,7 +166,7 @@ composer ci:mutation
 
 ## When stuck
 - Flaky fuzz test: re-run once; if still failing, treat as a real finding.
-- Functional tests failing on SQLite only: check how binary columns are bound (see Conventions), then compare with MySQL (`Build/Scripts/runTests.sh -s functional -d mysql`), the database CI uses.
+- Functional tests failing on SQLite only: check how binary columns are bound (see Conventions), then compare with MySQL (`Build/Scripts/runTests.sh -s functional -d mysql`); CI runs both.
 - CacheManager errors in unit tests: register the stub in `setUp()` (see Conventions).
 
 ## Boundaries

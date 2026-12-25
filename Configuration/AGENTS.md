@@ -22,7 +22,7 @@ TYPO3 cache flush in the consuming installation.
 
 ## Tests
 
-- TCA is covered by `Tests/Functional/Configuration/TcaTest.php` — run `composer ci:test:php:functional` (SQLite) or `Build/Scripts/runTests.sh -s functional -d mysql` (MySQL), both in containers; CI runs the same suite on MySQL.
+- TCA is covered by `Tests/Functional/Configuration/TcaTest.php` — run `composer ci:test:php:functional` (SQLite) or `Build/Scripts/runTests.sh -s functional -d mysql` (MySQL), both in containers; CI runs the same suite on SQLite, and MySQL in one cell per TYPO3 version.
 - DI wiring errors surface in unit + functional bootstraps: `composer ci:test:php:all`.
 
 ## Structure
