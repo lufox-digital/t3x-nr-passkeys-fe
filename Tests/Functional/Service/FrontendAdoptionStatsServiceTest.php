@@ -18,7 +18,7 @@ use TYPO3\CMS\Core\Cache\Backend\NullBackend;
 /**
  * Functional tests for the adoption statistics queries.
  *
- * These run against a real database (MySQL in CI, see runTests.sh) and guard
+ * These run against a real database (SQLite and MySQL in CI) and guard
  * the actual SQL: the COUNT(DISTINCT ...) aggregation used to be expressed as
  * QueryBuilder::count('DISTINCT fe_user'), which Doctrine quotes as ONE
  * identifier and which therefore failed on MySQL with
