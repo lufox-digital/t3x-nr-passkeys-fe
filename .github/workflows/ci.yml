@@ -40,8 +40,8 @@ jobs:
       functional-test-db: 'sqlite'
       compact-jobs: true
       functional-db-matrix: >-
-        [{"php":"8.2","typo3":"^13.4","db":"mysql","image":"ghcr.io/netresearch/ci-mirror/mysql:9.6"},
-         {"php":"8.6","typo3":"^14.3","db":"mysql","image":"ghcr.io/netresearch/ci-mirror/mysql:9.6"}]
+        [{"php":"8.2","typo3":"^13.4","db":"mysql","image":"ghcr.io/lufox-digital/ci-mirror/mysql:9.6"},
+         {"php":"8.6","typo3":"^14.3","db":"mysql","image":"ghcr.io/lufox-digital/ci-mirror/mysql:9.6"}]
       upload-coverage: true
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
