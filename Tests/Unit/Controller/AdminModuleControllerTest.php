@@ -14,7 +14,6 @@ use Netresearch\NrPasskeysFe\Domain\Dto\FrontendAdoptionStats;
 use Netresearch\NrPasskeysFe\Service\FrontendAdoptionStatsService;
 use Netresearch\NrPasskeysFe\Service\FrontendUserLookupService;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
@@ -63,7 +62,6 @@ final class AdminModuleControllerTest extends TestCase
 
     #[Test]
     #[RunInSeparateProcess]
-    #[PreserveGlobalState(false)]
     public function dashboardRequiresAdministratorAccessAndWritesKeepSudoMode(): void
     {
         $modules = require_once __DIR__ . '/../../../Configuration/Backend/Modules.php';
