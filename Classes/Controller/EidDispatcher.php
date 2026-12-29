@@ -119,7 +119,7 @@ final class EidDispatcher
             $controller = GeneralUtility::makeInstance($controllerClass);
 
             try {
-                return $controller->$method($request);
+                return $controller->{$method}($request);
             } catch (Throwable $e) {
                 GeneralUtility::makeInstance(LogManager::class)
                     ->getLogger(self::class)
@@ -173,7 +173,7 @@ final class EidDispatcher
 
         try {
             // Dynamic dispatch: ACTION_MAP guarantees method exists (see phpstan-baseline.neon)
-            return $controller->$method($request);
+            return $controller->{$method}($request);
         } catch (Throwable $e) {
             GeneralUtility::makeInstance(LogManager::class)
                 ->getLogger(self::class)
