@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: Lufox Digital GmbH
 
-# cat=basic/100/100; type=boolean; label=Passkeys in the felogin form:Connects the passkey tab of the felogin form to the passkey endpoint. When disabled, the template of this extension still shows the tab, but its passkey button does nothing. The login plugin of this extension does not read this setting.
+# cat=basic/100/100; type=boolean; label=Passkeys in the felogin form:Shows the passkey tab in the felogin form. When disabled, the password form shows alone, and the recovery code form is hidden too. The login plugin of this extension does not read this setting.
 enableFePasskeys = 1
 
 # cat=basic/100/110; type=boolean; label=Enrollment banner:Shows a banner to logged-in users without a passkey while their enforcement level is Encourage, Required or Enforced.

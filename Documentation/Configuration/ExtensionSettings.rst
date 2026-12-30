@@ -29,12 +29,12 @@ Frontend settings
    :type: bool
    :Default: ``1``
 
-   Connects the passkey tab of the felogin form to the passkey endpoint.
-   When disabled, the felogin template of this extension still shows the
-   tab, but its passkey button does nothing. To remove the tab, remove the
-   TypoScript template path
-   ``plugin.tx_felogin_login.view.templateRootPaths.100``. The login plugin
-   of this extension does not read this setting.
+   Shows the passkey tab in the felogin form. When disabled, the felogin
+   template of this extension shows the password form alone, without tabs.
+   The recovery code form is part of the passkey tab and is hidden with it.
+   A copy of the template in your own extension needs the same condition on
+   ``{passkeyEidUrl}``, which is empty while the setting is disabled. The
+   login plugin of this extension does not read this setting.
 
 ..  confval:: enrollmentBannerEnabled
 
