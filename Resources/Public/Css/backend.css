@@ -57,6 +57,17 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* Grace period in the group table: a short number field, and below it the note
+ * on unsaved changes, which wraps instead of widening the column. */
+.passkey-fe-grace-days {
+    width: 6rem;
+}
+
+.passkey-fe-enforcement-status {
+    max-width: 18rem;
+    white-space: normal;
+}
+
 /* Help FAQ: native disclosure widgets. Bootstrap's accordion is not part of
  * the backend CSS of TYPO3 13.4 or 14.3. */
 .passkey-fe-faq {

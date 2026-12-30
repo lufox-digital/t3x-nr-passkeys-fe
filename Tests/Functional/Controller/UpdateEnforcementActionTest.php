@@ -67,6 +67,52 @@ final class UpdateEnforcementActionTest extends AbstractPasskeyFunctionalTestCas
     }
 
     #[Test]
+    public function theGraceDaysAreStoredWithTheLevelAndA0Stays0(): void
+    {
+        $this->actAs(1);
+
+        $response = $this->post(['groupUid' => 2, 'enforcement' => 'required', 'gracePeriodDays' => 21]);
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        self::assertSame('required', $this->storedLevel(2));
+        self::assertSame(21, $this->storedGraceDays(2));
+        // Level and days are one change of the record.
+        self::assertSame(1, $this->countRows('sys_history', ['tablename' => 'fe_groups', 'recuid' => 2, 'actiontype' => 2]));
+
+        // A request without days leaves them alone.
+        $this->post(['groupUid' => 2, 'enforcement' => 'encourage']);
+        self::assertSame(21, $this->storedGraceDays(2));
+
+        $response = $this->post(['groupUid' => 2, 'enforcement' => 'required', 'gracePeriodDays' => 0]);
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+        self::assertSame(0, $this->storedGraceDays(2));
+    }
+
+    #[Test]
+    public function graceDaysOutsideTheRangeAreRefusedAndNothingIsWritten(): void
+    {
+        $this->actAs(1);
+
+        $response = $this->post(['groupUid' => 2, 'enforcement' => 'required', 'gracePeriodDays' => 366]);
+
+        self::assertSame(400, $response->getStatusCode());
+        self::assertSame('off', $this->storedLevel(2));
+        self::assertSame(0, $this->storedGraceDays(2));
+    }
+
+    #[Test]
+    public function theServiceReportsGraceDaysThatDataHandlerChanged(): void
+    {
+        // An installation that narrows the TCA range: DataHandler stores the
+        // limit instead of the value and logs nothing.
+        $GLOBALS['TCA']['fe_groups']['columns']['passkey_grace_period_days']['config']['range']['upper'] = 10;
+        $this->actAs(1);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionCode(1790000002);
+        $this->get(FrontendGroupEnforcementService::class)->setLevel(2, 'required', 14);
+    }
+
+    #[Test]
     public function aDeletedGroupIsReportedAsNotFound(): void
     {
         $this->actAs(1);
@@ -220,6 +266,18 @@ final class UpdateEnforcementActionTest extends AbstractPasskeyFunctionalTestCas
         self::assertSame(FrontendGroupEnforcementService::LEVELS, array_column($items, 'value'));
     }
 
+    #[Test]
+    public function theGraceDaysLimitsAndTheProposalAreThoseOfTheTcaField(): void
+    {
+        $config = $GLOBALS['TCA']['fe_groups']['columns']['passkey_grace_period_days']['config'] ?? [];
+
+        self::assertSame(
+            ['lower' => FrontendGroupEnforcementService::GRACE_DAYS_MIN, 'upper' => FrontendGroupEnforcementService::GRACE_DAYS_MAX],
+            $config['range'] ?? null,
+        );
+        self::assertSame(FrontendGroupEnforcementService::GRACE_DAYS_DEFAULT, $config['default'] ?? null);
+    }
+
     private function actAs(int $backendUserUid): BackendUserAuthentication
     {
         $backendUser = $this->setUpBackendUser($backendUserUid);
@@ -250,12 +308,25 @@ final class UpdateEnforcementActionTest extends AbstractPasskeyFunctionalTestCas
 
     private function storedLevel(int $groupUid): mixed
     {
+        return $this->storedValue($groupUid, 'passkey_enforcement');
+    }
+
+    private function storedGraceDays(int $groupUid): int
+    {
+        $days = $this->storedValue($groupUid, 'passkey_grace_period_days');
+        self::assertIsNumeric($days);
+
+        return (int) $days;
+    }
+
+    private function storedValue(int $groupUid, string $field): mixed
+    {
         // Without restrictions, so a deleted row is read as well.
         $queryBuilder = $this->get(ConnectionPool::class)->getQueryBuilderForTable('fe_groups');
         $queryBuilder->getRestrictions()->removeAll();
 
         return $queryBuilder
-            ->select('passkey_enforcement')
+            ->select($field)
             ->from('fe_groups')
             ->where($queryBuilder->expr()->eq('uid', $groupUid))
             ->executeQuery()

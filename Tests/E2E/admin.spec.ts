@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Locator, Page } from '@playwright/test';
 
 /**
  * The backend module the extension adds for administrators.
@@ -41,6 +41,40 @@ async function confirmSudo(page: Page): Promise<void> {
     await password.press('Enter');
 }
 
+async function openE2eGroup(page: Page): Promise<Locator> {
+    await page.goto(MODULE_URL);
+    await page.waitForLoadState('networkidle');
+
+    return (page.frame('list_frame') ?? page).locator('#passkey-fe-groups-table tbody tr', { hasText: 'E2E group' });
+}
+
+async function saveGroup(page: Page, row: Locator): Promise<unknown> {
+    const [response] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes('/nr-passkeys-fe/admin/update-enforcement') && r.status() !== 422),
+        row.locator('button[type="submit"]').click(),
+        confirmSudo(page),
+    ]);
+    expect(response.status(), 'the save has to succeed').toBe(200);
+
+    return response.json();
+}
+
+// Put the seed back even when an assertion failed: the seed runs once per
+// provisioned instance, and a Playwright retry would otherwise start from the
+// saved level and fail its first assertion. Group uid 1 is the "E2E group"
+// e2e_provision_seed inserts.
+async function restoreE2eGroup(page: Page): Promise<void> {
+    await page.goto(MODULE_URL);
+    await page.waitForLoadState('networkidle');
+    const status = await (page.frame('list_frame') ?? page).evaluate(async () => {
+        const url = (window as unknown as { TYPO3: { settings: { ajaxUrls: Record<string, string> } } })
+            .TYPO3.settings.ajaxUrls.nr_passkeys_fe_admin_update_enforcement;
+        const body = new URLSearchParams({ groupUid: '1', enforcement: 'off', gracePeriodDays: '0' });
+        return (await fetch(url, { method: 'POST', body })).status;
+    });
+    expect(status, 'restoring the seeded level has to succeed').toBe(200);
+}
+
 test.describe('Backend module', () => {
     test('an administrator reaches the module and it renders its own content', async ({ page }) => {
         expect(await loginToBackend(page), 'the backend login has to succeed').toBe(true);
@@ -56,48 +90,53 @@ test.describe('Backend module', () => {
         expect((body || '').toLowerCase()).toContain('passkey');
     });
 
-    test('the enforcement select stores the level of a frontend user group', async ({ page }) => {
+    test('the enforcement form stores the level of a frontend user group', async ({ page }) => {
         // Seeded by e2e_provision_seed: "E2E group" at level off, no members.
         expect(await loginToBackend(page), 'the backend login has to succeed').toBe(true);
 
-        await page.goto(MODULE_URL);
-        await page.waitForLoadState('networkidle');
-        let frame = page.frame('list_frame') ?? page;
-        const row = frame.locator('#passkey-fe-groups-table tbody tr', { hasText: 'E2E group' });
+        let row = await openE2eGroup(page);
         const select = row.locator('select.passkey-fe-enforcement-select');
         await expect(select).toHaveValue('off');
 
         try {
-            const [response] = await Promise.all([
-                page.waitForResponse((r) => r.url().includes('/nr-passkeys-fe/admin/update-enforcement') && r.status() !== 422),
-                select.selectOption('encourage'),
-                confirmSudo(page),
-            ]);
-            expect(response.status(), 'the save has to succeed').toBe(200);
-            expect(await response.json()).toMatchObject({ status: 'ok', enforcement: 'encourage' });
+            await select.selectOption('encourage');
+            await expect(row.getByRole('status')).not.toBeEmpty();
+            expect(await saveGroup(page, row)).toMatchObject({ status: 'ok', enforcement: 'encourage' });
             await expect(page.locator('typo3-notification-message').first()).toBeVisible();
+            await expect(row.getByRole('status')).toBeEmpty();
 
             // The level survives a reload: it was written, not only shown.
-            await page.goto(MODULE_URL);
-            await page.waitForLoadState('networkidle');
-            frame = page.frame('list_frame') ?? page;
-            const reloaded = frame.locator('#passkey-fe-groups-table tbody tr', { hasText: 'E2E group' })
-                .locator('select.passkey-fe-enforcement-select');
-            await expect(reloaded).toHaveValue('encourage');
+            row = await openE2eGroup(page);
+            await expect(row.locator('select.passkey-fe-enforcement-select')).toHaveValue('encourage');
         } finally {
-            // Put the seed back even when an assertion above failed: the seed
-            // runs once per provisioned instance, and a Playwright retry would
-            // otherwise start from "encourage" and fail its first assertion.
-            // Group uid 1 is the "E2E group" e2e_provision_seed inserts.
-            await page.goto(MODULE_URL);
-            await page.waitForLoadState('networkidle');
-            const restoreStatus = await (page.frame('list_frame') ?? page).evaluate(async () => {
-                const url = (window as unknown as { TYPO3: { settings: { ajaxUrls: Record<string, string> } } })
-                    .TYPO3.settings.ajaxUrls.nr_passkeys_fe_admin_update_enforcement;
-                const body = new URLSearchParams({ groupUid: '1', enforcement: 'off' });
-                return (await fetch(url, { method: 'POST', body })).status;
-            });
-            expect(restoreStatus, 'restoring the seeded level has to succeed').toBe(200);
+            await restoreE2eGroup(page);
+        }
+    });
+
+    test('a group without a grace period gets one proposed, and a 0 entered on purpose stays', async ({ page }) => {
+        // The seed names no days, so the group has the column default 0.
+        expect(await loginToBackend(page), 'the backend login has to succeed').toBe(true);
+
+        let row = await openE2eGroup(page);
+        let days = row.locator('input[name="gracePeriodDays"]');
+        await expect(days).toHaveValue('0');
+        await expect(days).toBeDisabled();
+
+        try {
+            await row.locator('select.passkey-fe-enforcement-select').selectOption('required');
+            await expect(days).toHaveValue('14');
+            await expect(row.getByRole('status')).toContainText('14');
+
+            await days.fill('0');
+            expect(await saveGroup(page, row)).toMatchObject({ status: 'ok', enforcement: 'required' });
+
+            row = await openE2eGroup(page);
+            days = row.locator('input[name="gracePeriodDays"]');
+            await expect(row.locator('select.passkey-fe-enforcement-select')).toHaveValue('required');
+            await expect(days).toHaveValue('0');
+            await expect(days).toBeEnabled();
+        } finally {
+            await restoreE2eGroup(page);
         }
     });
 

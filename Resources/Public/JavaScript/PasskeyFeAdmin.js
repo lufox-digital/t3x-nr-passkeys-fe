@@ -2,7 +2,7 @@
  * PasskeyFeAdmin - Interactive admin dashboard for FE passkey management.
  *
  * Handles:
- *  - Enforcement-level dropdown changes (AJAX POST to update fe_groups)
+ *  - Enforcement level and grace period of a group (AJAX POST to update fe_groups)
  *  - FE user passkey lookup (AJAX GET to list credentials)
  *  - Single-credential revocation
  *  - Revoke-all for a user
@@ -27,7 +27,7 @@ class PasskeyFeAdmin {
   }
 
   initialize() {
-    this.bindEnforcementSelects();
+    this.bindEnforcementForms();
     this.bindUserLookup();
     this.bindRevokeAll();
     this.bindUnlockUser();
@@ -74,52 +74,114 @@ class PasskeyFeAdmin {
   }
 
   // ---------------------------------------------------------------------------
-  // Enforcement-level selects
+  // Enforcement level and grace period of a group
   // ---------------------------------------------------------------------------
 
-  bindEnforcementSelects() {
-    const selects = document.querySelectorAll('.passkey-fe-enforcement-select');
-    selects.forEach((select) => {
-      select.addEventListener('change', (event) => this.handleEnforcementChange(event));
+  bindEnforcementForms() {
+    document.querySelectorAll('.passkey-fe-enforcement-form').forEach((form) => {
+      form.elements.enforcement.addEventListener('change', () => this.handleLevelChange(form));
+      form.elements.gracePeriodDays.addEventListener('input', () => this.updateEnforcementStatus(form));
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        void this.saveEnforcement(form);
+      });
     });
   }
 
-  async handleEnforcementChange(event) {
-    const select = event.target;
-    const groupUid = parseInt(select.dataset.groupUid, 10);
-    const enforcement = select.value;
-    const originalValue = select.dataset.originalValue;
+  /**
+   * A group changes to Required and has no grace period: its days were never
+   * set, or 0 was chosen for an earlier Required. The stored values cannot
+   * tell the two apart, so the default is only proposed.
+   */
+  needsGraceProposal(form) {
+    const { enforcement, gracePeriodDays } = form.elements;
 
-    select.disabled = true;
+    return enforcement.value === 'required'
+      && enforcement.dataset.originalValue !== 'required'
+      && gracePeriodDays.dataset.originalValue === '0';
+  }
+
+  handleLevelChange(form) {
+    const { enforcement, gracePeriodDays } = form.elements;
+
+    gracePeriodDays.disabled = enforcement.value !== 'required';
+    gracePeriodDays.value = this.needsGraceProposal(form)
+      ? gracePeriodDays.dataset.proposal
+      : gracePeriodDays.dataset.originalValue;
+    this.updateEnforcementStatus(form);
+  }
+
+  /**
+   * Say below the days whether the group has unsaved changes.
+   */
+  updateEnforcementStatus(form) {
+    const { enforcement, gracePeriodDays } = form.elements;
+    let message = '';
+
+    if (this.needsGraceProposal(form) && gracePeriodDays.value === gracePeriodDays.dataset.proposal) {
+      message = this.translate(
+        'js.enforcement.proposal',
+        'Not saved yet. %d days are proposed because this group has no grace period. Enter 0 for no grace period.',
+      ).replace('%d', gracePeriodDays.value);
+    } else if (enforcement.value !== enforcement.dataset.originalValue
+      || gracePeriodDays.value !== gracePeriodDays.dataset.originalValue) {
+      message = this.translate('js.enforcement.unsaved', 'Not saved yet.');
+    }
+
+    const status = form.closest('tr').querySelector('[role="status"]');
+    if (status.textContent !== message) {
+      status.textContent = message;
+    }
+  }
+
+  async saveEnforcement(form) {
+    if (form.getAttribute('aria-busy') === 'true') {
+      return;
+    }
+
+    const { enforcement: select, gracePeriodDays } = form.elements;
+    const enforcement = select.value;
+    const label = select.selectedOptions[0] ? select.selectedOptions[0].textContent.trim() : enforcement;
+    const body = { groupUid: parseInt(form.dataset.groupUid, 10), enforcement };
+    if (enforcement === 'required') {
+      body.gracePeriodDays = gracePeriodDays.valueAsNumber;
+    }
+
+    form.setAttribute('aria-busy', 'true');
 
     try {
       const url = TYPO3.settings.ajaxUrls.nr_passkeys_fe_admin_update_enforcement;
       if (!url) {
         throw new Error('AJAX route nr_passkeys_fe_admin_update_enforcement not registered.');
       }
-      const response = await new AjaxRequest(url).addMiddleware(sudoModeInterceptor).post({ groupUid, enforcement });
+      const response = await new AjaxRequest(url).addMiddleware(sudoModeInterceptor).post(body);
       const data = await response.resolve();
 
       if (data.status === 'ok') {
         select.dataset.originalValue = enforcement;
-        const label = select.selectedOptions[0] ? select.selectedOptions[0].textContent.trim() : enforcement;
+        if ('gracePeriodDays' in body) {
+          gracePeriodDays.dataset.originalValue = String(body.gracePeriodDays);
+          // "010" is saved as 10: show what is stored, unless edited meanwhile.
+          if (gracePeriodDays.valueAsNumber === body.gracePeriodDays) {
+            gracePeriodDays.value = gracePeriodDays.dataset.originalValue;
+          }
+        }
+        this.updateEnforcementStatus(form);
         Notification.success(
           this.translate('js.enforcement.updated', 'Enforcement updated'),
           this.translate('js.enforcement.setTo', 'Group enforcement set to "%s".').replace('%s', label),
         );
       } else {
-        select.value = originalValue;
         Notification.error(
           this.translate('js.enforcement.failed', 'Update failed'),
           data.error || this.translate('js.error.unknown', 'Unknown error.'),
         );
       }
     } catch (error) {
-      select.value = originalValue;
       const message = await this.extractErrorMessage(error);
       Notification.error(this.translate('js.enforcement.failed', 'Update failed'), message);
     } finally {
-      select.disabled = false;
+      form.removeAttribute('aria-busy');
     }
   }
 

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Netresearch\NrPasskeysFe\Controller;
 
 use Netresearch\NrPasskeysFe\Service\FrontendAdoptionStatsService;
+use Netresearch\NrPasskeysFe\Service\FrontendGroupEnforcementService;
 use Netresearch\NrPasskeysFe\Service\FrontendUserLookupService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -77,6 +78,7 @@ final readonly class AdminModuleController
                 'uid'                => (int) $groupUid,
                 'title'              => $group['groupName'],
                 'enforcement'        => $group['enforcement'],
+                'gracePeriodDays'    => $group['gracePeriodDays'],
                 'totalUsers'         => $group['userCount'],
                 'usersWithPasskeys'  => $group['withPasskeys'],
                 'adoptionPercentage' => $group['userCount'] > 0
@@ -100,6 +102,9 @@ final readonly class AdminModuleController
             'adoptionPercentage' => $stats->adoptionPercentage,
             'groups'             => $groupData,
             'enforcementLevels'  => $this->getEnforcementLevelOptions(),
+            'graceDaysMin'       => FrontendGroupEnforcementService::GRACE_DAYS_MIN,
+            'graceDaysMax'       => FrontendGroupEnforcementService::GRACE_DAYS_MAX,
+            'graceDaysProposal'  => FrontendGroupEnforcementService::GRACE_DAYS_DEFAULT,
         ]);
 
         $this->pageRenderer->loadJavaScriptModule(

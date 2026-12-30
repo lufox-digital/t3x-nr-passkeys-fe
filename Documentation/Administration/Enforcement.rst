@@ -73,8 +73,9 @@ In the TYPO3 backend:
 Or use the backend module:
 
 1. Go to :guilabel:`Admin Tools > Passkey Management FE`.
-2. In the Enforcement tab, select a site.
-3. Adjust enforcement levels per group.
+2. In the table of the frontend user groups, choose the enforcement level of
+   the group. For ``required``, check the days of the grace period beside it.
+3. Save the group with the button in its row. Nothing is stored before.
 
 Interstitial behaviour
 -----------------------
@@ -110,6 +111,13 @@ periods, so a 14-day grace period shows 14 days at its start and 1 day
 during its last 24 hours.
 
 Per-group grace period days are stored in ``fe_groups.passkey_grace_period_days``.
-A group that existed before the extension was installed has 0 days, that is
-no grace period, until a value is saved in the group record. Setting the level
-in the backend module does not change the days.
+The field accepts 0 to 365 days, and 0 days means no grace period. A group that
+existed before the extension was installed has 0 days until somebody saves
+another value.
+
+When such a group changes to ``required``, the backend module proposes 14 days,
+and a note below the days says so before the group is saved. To grant no grace
+period, enter 0. The module stores this 0 and shows it from then on. It
+proposes 14 days again only when the group changes to ``required`` from another
+level and still has 0 days. The group record shows the stored value and
+proposes nothing.

@@ -19,10 +19,12 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use function array_filter;
 use function implode;
 use function in_array;
+use function is_numeric;
 use function is_string;
 
 /**
- * Writes the passkey enforcement level of a frontend user group.
+ * Writes the passkey enforcement level and the grace period of a frontend user
+ * group.
  *
  * The write goes through DataHandler as the current backend user, so it is
  * checked against the TCA, recorded in the history and clears the caches the
@@ -36,6 +38,16 @@ final readonly class FrontendGroupEnforcementService
      */
     public const LEVELS = ['off', 'encourage', 'required', 'enforced'];
 
+    /**
+     * Range and default of fe_groups.passkey_grace_period_days, as in the TCA.
+     * 0 days means no grace period.
+     */
+    public const GRACE_DAYS_MIN = 0;
+
+    public const GRACE_DAYS_MAX = 365;
+
+    public const GRACE_DAYS_DEFAULT = 14;
+
     public function __construct(
         private ConnectionPool $connectionPool,
     ) {}
@@ -45,27 +57,35 @@ final readonly class FrontendGroupEnforcementService
         return in_array($level, self::LEVELS, true);
     }
 
+    public static function isValidGraceDays(int $days): bool
+    {
+        return $days >= self::GRACE_DAYS_MIN && $days <= self::GRACE_DAYS_MAX;
+    }
+
     /**
      * Whether a frontend user group with this uid exists (deleted ones do not).
      */
     public function groupExists(int $groupUid): bool
     {
-        return $this->findLevel($groupUid) !== null;
+        return $this->findSettings($groupUid) !== null;
     }
 
     /**
-     * Set the enforcement level and return the value now stored.
+     * Set the enforcement level, and the days of the grace period unless null,
+     * and return the level now stored.
      *
-     * @throws RuntimeException when DataHandler reports an error or the stored
+     * @throws RuntimeException when DataHandler reports an error or a stored
      *                          value is not the requested one
      */
-    public function setLevel(int $groupUid, string $level): string
+    public function setLevel(int $groupUid, string $level, ?int $graceDays = null): string
     {
+        $fields = ['passkey_enforcement' => $level];
+        if ($graceDays !== null) {
+            $fields['passkey_grace_period_days'] = $graceDays;
+        }
+
         $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-        $dataHandler->start(
-            ['fe_groups' => [$groupUid => ['passkey_enforcement' => $level]]],
-            [],
-        );
+        $dataHandler->start(['fe_groups' => [$groupUid => $fields]], []);
         $dataHandler->process_datamap();
 
         if ($dataHandler->errorLog !== []) {
@@ -74,27 +94,37 @@ final readonly class FrontendGroupEnforcementService
         }
 
         // An empty error log does not prove the write: DataHandler drops a
-        // field it may not write without logging it. The stored value does.
-        $stored = $this->findLevel($groupUid);
-        if ($stored !== $level) {
-            throw new RuntimeException('The enforcement level was not stored.', 1790000002);
+        // field it may not write, and moves a number into the TCA range,
+        // without logging it. The stored values do.
+        $stored = $this->findSettings($groupUid);
+        if ($stored === null || $stored['level'] !== $level || ($graceDays !== null && $stored['graceDays'] !== $graceDays)) {
+            throw new RuntimeException('The enforcement settings were not stored.', 1790000002);
         }
 
-        return $stored;
+        return $stored['level'];
     }
 
-    private function findLevel(int $groupUid): ?string
+    /**
+     * @return array{level: string, graceDays: int}|null
+     */
+    private function findSettings(int $groupUid): ?array
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('fe_groups');
         $queryBuilder->getRestrictions()->removeAll()->add(GeneralUtility::makeInstance(DeletedRestriction::class));
 
-        $value = $queryBuilder
-            ->select('passkey_enforcement')
+        $row = $queryBuilder
+            ->select('passkey_enforcement', 'passkey_grace_period_days')
             ->from('fe_groups')
             ->where($queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($groupUid, ParameterType::INTEGER)))
             ->executeQuery()
-            ->fetchOne();
+            ->fetchAssociative();
 
-        return is_string($value) ? $value : null;
+        if ($row === false || !is_string($row['passkey_enforcement'])) {
+            return null;
+        }
+
+        $graceDays = $row['passkey_grace_period_days'];
+
+        return ['level' => $row['passkey_enforcement'], 'graceDays' => is_numeric($graceDays) ? (int) $graceDays : 0];
     }
 }

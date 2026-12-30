@@ -45,7 +45,7 @@ $tempColumns = [
         'config'      => [
             'type'    => 'number',
             'size'    => 5,
-            'range'   => ['lower' => 1, 'upper' => 365],
+            'range'   => ['lower' => 0, 'upper' => 365],
             'default' => 14,
         ],
         'displayCond' => 'FIELD:passkey_enforcement:=:required',

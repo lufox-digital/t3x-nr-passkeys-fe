@@ -196,14 +196,14 @@ final readonly class FrontendAdoptionStatsService
      * Uses two aggregate queries (GROUP BY) instead of per-group queries
      * to avoid the N+1 query pattern.
      *
-     * @return array<int, array{groupName: string, userCount: int, withPasskeys: int, enforcement: string}>
+     * @return array<int, array{groupName: string, userCount: int, withPasskeys: int, enforcement: string, gracePeriodDays: int}>
      */
     private function getPerGroupStats(string $siteIdentifier): array
     {
         // Fetch all active fe_groups
         $groupQb = $this->connectionPool->getQueryBuilderForTable('fe_groups');
         $groups  = $groupQb
-            ->select('uid', 'title', 'passkey_enforcement')
+            ->select('uid', 'title', 'passkey_enforcement', 'passkey_grace_period_days')
             ->from('fe_groups')
             ->executeQuery()
             ->fetchAllAssociative();
@@ -220,12 +220,14 @@ final readonly class FrontendAdoptionStatsService
             $enforcement = is_string($group['passkey_enforcement'] ?? null) && $group['passkey_enforcement'] !== ''
                 ? $group['passkey_enforcement']
                 : 'off';
+            $graceDays = $group['passkey_grace_period_days'] ?? 0;
 
             $stats[$groupUid] = [
-                'groupName'    => $groupTitle,
-                'userCount'    => 0,
-                'withPasskeys' => 0,
-                'enforcement'  => $enforcement,
+                'groupName'       => $groupTitle,
+                'userCount'       => 0,
+                'withPasskeys'    => 0,
+                'enforcement'     => $enforcement,
+                'gracePeriodDays' => is_numeric($graceDays) ? (int) $graceDays : 0,
             ];
         }
 

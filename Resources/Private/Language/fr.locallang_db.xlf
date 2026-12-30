@@ -114,8 +114,8 @@
                 <target>Délai de grâce (jours)</target>
             </trans-unit>
             <trans-unit id="fe_groups.passkey_grace_period_days.description" resname="fe_groups.passkey_grace_period_days.description">
-                <source>Number of days users have to set up a passkey after enforcement starts. Only applies when enforcement is "Required".</source>
-                <target>Nombre de jours dont disposent les utilisateurs pour configurer un passkey après le début de l'application. S'applique uniquement lorsque l'application est définie sur « Requis ».</target>
+                <source>Number of days users have to set up a passkey after enforcement starts. 0 means no grace period. Only applies when enforcement is "Required".</source>
+                <target>Nombre de jours dont disposent les utilisateurs pour configurer un passkey après le début de l'application. 0 signifie aucun délai de grâce. S'applique uniquement lorsque l'application est définie sur « Requis ».</target>
             </trans-unit>
 
             <!-- ============================================================

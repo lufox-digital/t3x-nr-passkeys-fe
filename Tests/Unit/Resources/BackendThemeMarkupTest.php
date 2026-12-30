@@ -58,6 +58,21 @@ final class BackendThemeMarkupTest extends TestCase
     }
 
     #[Test]
+    public function theGraceDaysInputHasAVisibleLabelAndADescription(): void
+    {
+        $inputs = $this->query('Dashboard.html', '//input[@name="gracePeriodDays"]');
+
+        self::assertCount(1, $inputs);
+        // The column header names the input together with the group of the row.
+        self::assertSame('passkey-fe-grace-label passkey-fe-group-{group.uid}', $inputs[0]->getAttribute('aria-labelledby'));
+        self::assertCount(1, $this->query('Dashboard.html', '//th[@id="passkey-fe-grace-label"]'));
+        self::assertCount(1, $this->query('Dashboard.html', '//td[@id="passkey-fe-group-{group.uid}"]'));
+        self::assertSame('passkey-fe-grace-description passkey-fe-enforcement-status-{group.uid}', $inputs[0]->getAttribute('aria-describedby'));
+        self::assertCount(1, $this->query('Dashboard.html', '//p[@id="passkey-fe-grace-description"]'));
+        self::assertCount(1, $this->query('Dashboard.html', '//div[@id="passkey-fe-enforcement-status-{group.uid}"][@role="status"]'));
+    }
+
+    #[Test]
     public function theAdoptionBarIsANamedNativeProgressDrawnFromCoreTokens(): void
     {
         $bars = $this->query('Dashboard.html', '//progress');

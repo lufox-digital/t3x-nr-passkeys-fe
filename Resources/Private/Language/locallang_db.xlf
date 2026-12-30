@@ -90,7 +90,7 @@
                 <source>Grace Period (days)</source>
             </trans-unit>
             <trans-unit id="fe_groups.passkey_grace_period_days.description" resname="fe_groups.passkey_grace_period_days.description">
-                <source>Number of days users have to set up a passkey after enforcement starts. Only applies when enforcement is "Required".</source>
+                <source>Number of days users have to set up a passkey after enforcement starts. 0 means no grace period. Only applies when enforcement is "Required".</source>
             </trans-unit>
 
             <!-- ============================================================

@@ -322,6 +322,15 @@
             <trans-unit id="dashboard.groups.enforcement" resname="dashboard.groups.enforcement">
                 <source>Enforcement</source>
             </trans-unit>
+            <trans-unit id="dashboard.groups.gracePeriod" resname="dashboard.groups.gracePeriod">
+                <source>Grace period (days)</source>
+            </trans-unit>
+            <trans-unit id="dashboard.groups.gracePeriod.description" resname="dashboard.groups.gracePeriod.description">
+                <source>The grace period applies only to the level Required: %1$d to %2$d days, and 0 means no grace period. A change takes effect when you save the group.</source>
+            </trans-unit>
+            <trans-unit id="dashboard.groups.save" resname="dashboard.groups.save">
+                <source>Save</source>
+            </trans-unit>
             <trans-unit id="dashboard.groups.users" resname="dashboard.groups.users">
                 <source>Total Users</source>
             </trans-unit>
@@ -473,7 +482,7 @@
                 <source>Step 3 — Set groups to Encourage</source>
             </trans-unit>
             <trans-unit id="help.rollout.step.3.description" resname="help.rollout.step.3.description">
-                <source>On the Dashboard tab, change a frontend user group's enforcement level to Encourage. Users in that group will see a non-blocking banner on the site prompting them to register a passkey.</source>
+                <source>On the Dashboard tab, change a frontend user group's enforcement level to Encourage and save the group. Users in that group will see a non-blocking banner on the site prompting them to register a passkey.</source>
             </trans-unit>
             <trans-unit id="help.rollout.step.3.tip" resname="help.rollout.step.3.tip">
                 <source>Start with a pilot group to validate the workflow before widening the rollout to all frontend users.</source>
@@ -485,7 +494,7 @@
                 <source>Step 4 — Set groups to Required</source>
             </trans-unit>
             <trans-unit id="help.rollout.step.4.description" resname="help.rollout.step.4.description">
-                <source>When you are confident the process works, change the group to Required. Users who have not yet registered a passkey will be directed to the enrollment page after password login. A configurable grace period gives them time to register before the requirement becomes strict.</source>
+                <source>When you are confident the process works, change the group to Required, check the days of the grace period and save the group. Users who have not yet registered a passkey will be directed to the enrollment page after password login. The grace period gives them time to register before the requirement becomes strict; with 0 days there is none.</source>
             </trans-unit>
             <trans-unit id="help.rollout.step.5.title" resname="help.rollout.step.5.title">
                 <source>Step 5 — After the grace period expires</source>
@@ -773,6 +782,12 @@
             </trans-unit>
             <trans-unit id="js.enforcement.setTo" resname="js.enforcement.setTo">
                 <source>Group enforcement set to "%s".</source>
+            </trans-unit>
+            <trans-unit id="js.enforcement.unsaved" resname="js.enforcement.unsaved">
+                <source>Not saved yet.</source>
+            </trans-unit>
+            <trans-unit id="js.enforcement.proposal" resname="js.enforcement.proposal">
+                <source>Not saved yet. %d days are proposed because this group has no grace period. Enter 0 for no grace period.</source>
             </trans-unit>
             <trans-unit id="js.enforcement.failed" resname="js.enforcement.failed">
                 <source>Update failed</source>
