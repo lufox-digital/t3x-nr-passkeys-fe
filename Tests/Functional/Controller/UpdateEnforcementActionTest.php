@@ -22,6 +22,7 @@ use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
 
 use function array_column;
 use function json_decode;
@@ -104,7 +105,9 @@ final class UpdateEnforcementActionTest extends AbstractPasskeyFunctionalTestCas
     {
         // An installation that narrows the TCA range: DataHandler stores the
         // limit instead of the value and logs nothing.
-        $GLOBALS['TCA']['fe_groups']['columns']['passkey_grace_period_days']['config']['range']['upper'] = 10;
+        $tca                                                                                  = $GLOBALS['TCA'];
+        $tca['fe_groups']['columns']['passkey_grace_period_days']['config']['range']['upper'] = 10;
+        $this->get(TcaSchemaFactory::class)->rebuild($tca);
         $this->actAs(1);
 
         $this->expectException(RuntimeException::class);
