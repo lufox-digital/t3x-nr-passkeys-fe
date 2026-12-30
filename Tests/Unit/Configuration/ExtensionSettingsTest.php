@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionMethod;
+use ReflectionParameter;
 use SplFileInfo;
 
 use function array_combine;
@@ -90,7 +91,7 @@ final class ExtensionSettingsTest extends TestCase
     #[Test]
     public function theManualDescribesTheSettingsThatAreRead(): void
     {
-        preg_match_all('/^\.\.  confval:: (\w+)$/m', $this->read('Documentation/Configuration/ExtensionSettings.rst'), $matches);
+        preg_match_all('/^\.\. {2}confval:: (\w+)$/m', $this->read('Documentation/Configuration/ExtensionSettings.rst'), $matches);
 
         self::assertEqualsCanonicalizing([...self::settingNames(), ...self::BACKEND_SETTINGS], $matches[1]);
     }
@@ -101,7 +102,7 @@ final class ExtensionSettingsTest extends TestCase
     private static function settingNames(): array
     {
         return array_map(
-            static fn ($parameter): string => $parameter->getName(),
+            static fn (ReflectionParameter $parameter): string => $parameter->getName(),
             (new ReflectionMethod(FrontendConfiguration::class, '__construct'))->getParameters(),
         );
     }
