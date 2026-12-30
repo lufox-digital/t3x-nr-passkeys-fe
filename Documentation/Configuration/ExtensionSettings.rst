@@ -9,15 +9,66 @@ Extension Settings
 ==================
 
 Global extension settings are managed in
-:guilabel:`Admin Tools > Settings > Extension Configuration > nr_passkeys_fe`.
+:guilabel:`Admin Tools > Settings > Extension Configuration`.
 
 ..  note::
 
-    The FE extension reuses the relying party, challenge TTL, rate
-    limiting per address, and algorithm settings from ``nr_passkeys_be``.
-    The deployment-wide recovery budget is configured on ``nr_passkeys_fe``. Per-site
-    RP ID override is configured in the site configuration
-    (see :ref:`site-configuration`).
+    The settings in :ref:`extension-settings-frontend` and
+    ``recoveryVerificationsPerMinute`` belong to ``nr_passkeys_fe``. All
+    other settings on this page belong to ``nr_passkeys_be``: set them there,
+    they apply to backend and frontend. The RP ID and the origin are set per
+    site (see :ref:`site-configuration`).
+
+..  _extension-settings-frontend:
+
+Frontend settings
+-----------------
+
+..  confval:: enableFePasskeys
+
+   :type: bool
+   :Default: ``1``
+
+   Connects the passkey tab of the felogin form to the passkey endpoint.
+   When disabled, the felogin template of this extension still shows the
+   tab, but its passkey button does nothing. To remove the tab, remove the
+   TypoScript template path
+   ``plugin.tx_felogin_login.view.templateRootPaths.100``. The login plugin
+   of this extension does not read this setting.
+
+..  confval:: enrollmentBannerEnabled
+
+   :type: bool
+   :Default: ``1``
+
+   Shows a banner to logged-in users without a passkey while their
+   enforcement level is ``encourage``, ``required`` or ``enforced``.
+
+..  confval:: postLoginEnrollmentEnabled
+
+   :type: bool
+   :Default: ``1``
+
+   Redirects users without a passkey to the enrollment page while their
+   grace period runs. When disabled, the redirect starts after the grace
+   period. Users with the level ``required`` and no grace period, and
+   users with the level ``enforced``, are redirected in both cases.
+
+..  confval:: maxPasskeysPerUser
+
+   :type: int
+   :Default: ``10``
+
+   Maximum number of active passkeys of a user, counted on all sites. With
+   ``0``, nobody can register a passkey.
+
+..  confval:: recoveryCodesEnabled
+
+   :type: bool
+   :Default: ``1``
+
+   Allows users to create recovery codes and to log in with them. When
+   disabled, recovery codes are refused on every site.
 
 Challenge settings
 ------------------
@@ -103,16 +154,7 @@ Cryptographic algorithms
 User verification
 -----------------
 
-..  confval:: userVerification
-
-   :type: string
-   :Default: ``required``
-
-   The user verification requirement for WebAuthn ceremonies:
-
-   - ``required`` -- Authenticator must verify the user (biometric or
-     PIN). Most secure option.
-   - ``preferred`` -- Verify if possible; proceed without if not.
-   - ``discouraged`` -- Skip user verification for fastest flow.
-
-   Invalid values fall back to ``required``.
+Every passkey registration and login in the frontend requires user
+verification (biometric or PIN). There is no setting for it: the
+``userVerification`` setting of ``nr_passkeys_be`` applies to the backend
+only.

@@ -20,8 +20,8 @@ When a passkey authentication or enrollment request arrives, the
 extension resolves the current TYPO3 site from the request and reads
 the ``nr_passkeys_fe.rpId`` value from the site's ``config.yaml``.
 
-If no per-site RP ID is configured, the extension falls back to the
-global extension setting (auto-detected from ``HTTP_HOST``).
+If no per-site RP ID is configured, the extension uses the host name of
+the site base.
 
 This means:
 
@@ -102,7 +102,7 @@ Migration from single-site to multi-site
 If you initially deployed without per-site RP ID configuration (using
 auto-detected RP ID) and later add multiple sites:
 
-1. The auto-detected RP ID was ``HTTP_HOST`` from the original request.
+1. The auto-detected RP ID is the host name of the original site's base.
 2. Existing credentials have a ``site_identifier`` matching the
    original site.
 3. When adding a new site with a different domain, users must re-enroll

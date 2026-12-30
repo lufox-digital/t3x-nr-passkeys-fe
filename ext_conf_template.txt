@@ -1,5 +1,20 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: Lufox Digital GmbH
 
+# cat=basic/100/100; type=boolean; label=Passkeys in the felogin form:Connects the passkey tab of the felogin form to the passkey endpoint. When disabled, the template of this extension still shows the tab, but its passkey button does nothing. The login plugin of this extension does not read this setting.
+enableFePasskeys = 1
+
+# cat=basic/100/110; type=boolean; label=Enrollment banner:Shows a banner to logged-in users without a passkey while their enforcement level is Encourage, Required or Enforced.
+enrollmentBannerEnabled = 1
+
+# cat=basic/100/120; type=boolean; label=Enrollment page during the grace period:Redirects users without a passkey to the enrollment page while their grace period runs. When disabled, the redirect starts after the grace period. Users with the level Required and no grace period, and users with the level Enforced, are redirected in both cases.
+postLoginEnrollmentEnabled = 1
+
+# cat=security/200/90; type=int+; label=Maximum passkeys per user:Counts the active passkeys of a user on all sites. With 0, nobody can register a passkey.
+maxPasskeysPerUser = 10
+
+# cat=security/200/95; type=boolean; label=Recovery codes:Allows users to create recovery codes and to log in with them. When disabled, recovery codes are refused on every site.
+recoveryCodesEnabled = 1
+
 # cat=security/200/100; type=int+; label=Maximum frontend recovery code verifications per minute across all sites
 recoveryVerificationsPerMinute = 30

@@ -28,10 +28,12 @@ Settings are added to the site's :file:`config.yaml` file or via the
 ..  confval:: nr_passkeys_fe.rpId
 
    :type: string
-   :Default: *(auto-detected from HTTP_HOST)*
+   :Default: *(host name of the site base)*
 
    The WebAuthn Relying Party identifier. Must match the domain of the
-   site. Use just the domain name, not the full URL.
+   site. Use just the domain name, not the full URL. A site base without a
+   host name, such as ``/``, gives no default: set ``rpId`` and ``origin``
+   there.
 
    ..  important::
 
@@ -41,11 +43,11 @@ Settings are added to the site's :file:`config.yaml` file or via the
 ..  confval:: nr_passkeys_fe.origin
 
    :type: string
-   :Default: *(auto-detected from request)*
+   :Default: *(scheme, host name and non-standard port of the site base)*
 
    The expected WebAuthn origin (e.g. ``https://example.com``). Must
-   include the scheme and port if non-standard. Leave empty for
-   auto-detection.
+   include the scheme and port if non-standard. Leave empty to use the
+   site base.
 
 ..  confval:: nr_passkeys_fe.enforcementLevel
 

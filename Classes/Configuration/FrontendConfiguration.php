@@ -29,11 +29,8 @@ final readonly class FrontendConfiguration
 {
     public function __construct(
         private bool $enableFePasskeys = true,
-        private string $defaultEnforcementLevel = 'off',
         private int $maxPasskeysPerUser = 10,
         private bool $recoveryCodesEnabled = true,
-        private int $recoveryCodeCount = 10,
-        private bool $magicLinkEnabled = false,
         private bool $enrollmentBannerEnabled = true,
         private bool $postLoginEnrollmentEnabled = true,
         private int $recoveryVerificationsPerMinute = 30,
@@ -44,11 +41,6 @@ final readonly class FrontendConfiguration
         return $this->enableFePasskeys;
     }
 
-    public function getDefaultEnforcementLevel(): string
-    {
-        return $this->defaultEnforcementLevel;
-    }
-
     public function getMaxPasskeysPerUser(): int
     {
         return $this->maxPasskeysPerUser;
@@ -57,16 +49,6 @@ final readonly class FrontendConfiguration
     public function isRecoveryCodesEnabled(): bool
     {
         return $this->recoveryCodesEnabled;
-    }
-
-    public function getRecoveryCodeCount(): int
-    {
-        return $this->recoveryCodeCount;
-    }
-
-    public function isMagicLinkEnabled(): bool
-    {
-        return $this->magicLinkEnabled;
     }
 
     public function isEnrollmentBannerEnabled(): bool
@@ -95,11 +77,8 @@ final readonly class FrontendConfiguration
     {
         return new self(
             enableFePasskeys: self::boolVal($settings['enableFePasskeys'] ?? null, true),
-            defaultEnforcementLevel: self::stringVal($settings['defaultEnforcementLevel'] ?? null, 'off'),
             maxPasskeysPerUser: self::intVal($settings['maxPasskeysPerUser'] ?? null, 10),
             recoveryCodesEnabled: self::boolVal($settings['recoveryCodesEnabled'] ?? null, true),
-            recoveryCodeCount: self::intVal($settings['recoveryCodeCount'] ?? null, 10),
-            magicLinkEnabled: self::boolVal($settings['magicLinkEnabled'] ?? null, false),
             enrollmentBannerEnabled: self::boolVal($settings['enrollmentBannerEnabled'] ?? null, true),
             postLoginEnrollmentEnabled: self::boolVal($settings['postLoginEnrollmentEnabled'] ?? null, true),
             recoveryVerificationsPerMinute: self::intVal($settings['recoveryVerificationsPerMinute'] ?? null, 30),
@@ -152,10 +131,5 @@ final readonly class FrontendConfiguration
     private static function intVal(mixed $value, int $default = 0): int
     {
         return is_numeric($value) ? (int) $value : $default;
-    }
-
-    private static function stringVal(mixed $value, string $default = ''): string
-    {
-        return is_string($value) ? $value : $default;
     }
 }
