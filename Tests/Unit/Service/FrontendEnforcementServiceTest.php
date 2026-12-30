@@ -486,31 +486,81 @@ final class FrontendEnforcementServiceTest extends TestCase
     }
 
     // ---------------------------------------------------------------
-    // Same severity picks shortest grace days
+    // getStatus() — which grace period applies
     // ---------------------------------------------------------------
 
+    /**
+     * The groups in the order the database returns them.
+     *
+     * @return iterable<string, array{list<array{string, int}>, int}>
+     */
+    public static function groupsAndTheirGraceDays(): iterable
+    {
+        yield 'shorter period last' => [[['required', 30], ['required', 7]], 7];
+        yield 'shorter period first' => [[['required', 7], ['required', 30]], 7];
+        yield 'no period first' => [[['required', 0], ['required', 14]], 0];
+        yield 'no period last' => [[['required', 14], ['required', 0]], 0];
+        yield 'no period between two others' => [[['required', 14], ['required', 0], ['required', 30]], 0];
+        yield 'no period on a weaker group' => [[['encourage', 0], ['required', 14]], 14];
+    }
+
+    /**
+     * @param list<array{string, int}> $groups
+     */
     #[Test]
-    public function getStatusPicksShortestGraceDaysAtSameSeverity(): void
+    #[DataProvider('groupsAndTheirGraceDays')]
+    public function getStatusPicksShortestGraceDaysAtSameSeverity(array $groups, int $expectedDays): void
     {
         $this->siteConfigService->method('getEnforcementLevel')->willReturn('off');
-        $this->credentialRepository->method('countByFeUser')->willReturn(0);
-        $this->recoveryCodeService->method('countRemaining')->willReturn(0);
-
-        $gracePeriodStart = time() - 3600; // 1 hour ago
         $this->setupDbQueries(
-            ['uid' => 1, 'usergroup' => '1,2', 'passkey_grace_period_start' => $gracePeriodStart],
-            [
-                ['uid' => 1, 'passkey_enforcement' => 'required', 'passkey_grace_period_days' => 30],
-                ['uid' => 2, 'passkey_enforcement' => 'required', 'passkey_grace_period_days' => 7],
-            ],
+            ['uid' => 1, 'usergroup' => '1,2,3', 'passkey_grace_period_start' => time() - 3600],
+            array_map(static fn (array $group): array => ['passkey_enforcement' => $group[0], 'passkey_grace_period_days' => $group[1]], $groups),
         );
 
         $status = $this->subject->getStatus(1, 'main', $this->site);
 
-        // Both groups are 'required' — should pick the shorter grace period (7 days)
         self::assertSame('required', $status->effectiveLevel);
-        // The grace period should still be active (started 1h ago, deadline in 7 days)
-        self::assertTrue($status->inGracePeriod);
+        self::assertSame($expectedDays, $status->graceDays);
+        self::assertSame($expectedDays > 0, $status->inGracePeriod);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function groupLevelsOnARequiredSite(): iterable
+    {
+        yield 'weaker group' => ['encourage', 0];
+        yield 'group with the same level' => ['required', 14];
+    }
+
+    #[Test]
+    #[DataProvider('groupLevelsOnARequiredSite')]
+    public function aRequiredSiteTakesTheGracePeriodOnlyFromARequiredGroup(string $groupLevel, int $expectedDays): void
+    {
+        $this->siteConfigService->method('getEnforcementLevel')->willReturn('required');
+        $this->setupDbQueries(
+            ['uid' => 1, 'usergroup' => '3', 'passkey_grace_period_start' => time() - 3600],
+            [['uid' => 3, 'passkey_enforcement' => $groupLevel, 'passkey_grace_period_days' => 14]],
+        );
+
+        $status = $this->subject->getStatus(1, 'main', $this->site);
+
+        self::assertSame('required', $status->effectiveLevel);
+        self::assertSame($expectedDays, $status->graceDays);
+        self::assertSame($expectedDays > 0, $status->inGracePeriod);
+    }
+
+    #[Test]
+    public function aRequiredSiteHasNoGracePeriodForAUserWithoutGroups(): void
+    {
+        $this->siteConfigService->method('getEnforcementLevel')->willReturn('required');
+        $this->setupDbQueries(['uid' => 1, 'usergroup' => '', 'passkey_grace_period_start' => time() - 3600]);
+
+        $status = $this->subject->getStatus(1, 'main', $this->site);
+
+        self::assertSame('required', $status->effectiveLevel);
+        self::assertSame(0, $status->graceDays);
+        self::assertFalse($status->inGracePeriod);
     }
 
     // ---------------------------------------------------------------
