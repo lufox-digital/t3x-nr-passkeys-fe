@@ -79,11 +79,10 @@ and `css.includeDefault`. `setup.typoscript` hands both to the plugins and, unde
 
 ## Site Configuration Schema
 
-The extension reads `settings.nr_passkeys_fe.*` keys from the site's `config.yaml`.
-If the site has a `settings.yaml`, TYPO3 takes the settings from that file instead,
-without the `settings:` level:
+The extension reads `settings.nr_passkeys_fe.*` keys from the site's `config.yaml`:
 
 ```yaml
+# config/sites/<identifier>/config.yaml
 settings:
   nr_passkeys_fe:
     rpId: 'example.com'           # WebAuthn RP ID (domain only)
@@ -94,7 +93,11 @@ settings:
     userStoragePids: '12,34'      # Shared user folders; empty: the site's pages
 ```
 
-They are read through `SiteConfigurationService`; `PreserveRecoveryMethods`
+If the site has a `settings.yaml` beside it, TYPO3 ignores the `settings:` part of
+`config.yaml`. The keys then belong in `settings.yaml`, with `nr_passkeys_fe:` at the
+top level and without the `settings:` line.
+
+The settings are read through `SiteConfigurationService`; `PreserveRecoveryMethods`
 keeps an `enabledRecoveryMethods` list that the site sets, also an empty one.
 `FrontendConfiguration` holds the extension settings of
 `ext_conf_template.txt`.
