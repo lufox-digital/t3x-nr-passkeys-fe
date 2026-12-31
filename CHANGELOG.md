@@ -321,7 +321,8 @@ describes 0.1.0 and the versions from 0.5.0 in full.
 
 - Initial release: passkey-first frontend login, felogin integration, self-service management, recovery codes, per-site RP ID, per-group enforcement, post-login enrollment interstitial, backend admin module and seven PSR-14 events.
 
-[Unreleased]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v2.0.1...v3.0.0
 [2.0.1]: https://github.com/lufox-digital/t3x-nr-passkeys-fe/compare/v2.0.0...v2.0.1
