@@ -52,9 +52,22 @@
 }
 
 .passkey-fe-bar-value {
+    align-self: baseline;
     min-width: 2.5rem;
     text-align: end;
     font-variant-numeric: tabular-nums;
+}
+
+/* Group table: a long name breaks, also inside a word, so it does not push the
+ * controls out of view. The first lines of a row share one baseline, also when
+ * a cell has several lines. */
+#passkey-fe-groups-table > tbody > tr > td {
+    vertical-align: baseline;
+}
+
+.passkey-fe-group-name {
+    min-width: 8rem;
+    overflow-wrap: anywhere;
 }
 
 /* Grace period in the group table: a short number field, and below it the note
@@ -66,6 +79,10 @@
 .passkey-fe-enforcement-status {
     max-width: 18rem;
     white-space: normal;
+}
+
+.passkey-fe-enforcement-status:empty {
+    margin-top: 0;
 }
 
 /* Help FAQ: native disclosure widgets. Bootstrap's accordion is not part of
