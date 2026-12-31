@@ -66,9 +66,9 @@ final class FrontendWebAuthnService
 {
     /**
      * Exception code thrown when an assertion references a credential ID that is
-     * not (or no longer) in the store. Distinct from signature/challenge failures
-     * so callers can surface it to the WebAuthn Signal API without wrongly
-     * signalling valid credentials as unknown.
+     * not in the store. It proves nothing about the passkey, which can belong to
+     * the backend or to another application with the same RP ID; see
+     * isRetiredCredential().
      */
     public const CODE_UNKNOWN_CREDENTIAL = 1700200032;
 
@@ -395,6 +395,22 @@ final class FrontendWebAuthnService
             return $credential->getFeUser();
         } catch (Throwable) {
             return null;
+        }
+    }
+
+    /**
+     * Whether the assertion names a passkey that was removed or revoked here. A
+     * lookup that fails is no proof of that, so it answers false.
+     */
+    public function isRetiredCredential(string $assertionJson): bool
+    {
+        try {
+            $publicKeyCredential = $this->getSerializer()->deserialize($assertionJson, PublicKeyCredential::class, 'json');
+
+            return $publicKeyCredential instanceof PublicKeyCredential
+                && $this->credentialRepository->isRetired($publicKeyCredential->rawId);
+        } catch (Throwable) {
+            return false;
         }
     }
 

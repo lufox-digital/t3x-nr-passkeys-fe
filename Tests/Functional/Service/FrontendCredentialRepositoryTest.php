@@ -102,6 +102,28 @@ final class FrontendCredentialRepositoryTest extends AbstractPasskeyFunctionalTe
     }
 
     // ---------------------------------------------------------------
+    // isRetired() — global, also deleted rows
+    // ---------------------------------------------------------------
+
+    #[Test]
+    public function isRetiredOnlyForAPasskeyThatWasRevokedOrDeletedHere(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/tx_nrpasskeysfe_credential.csv');
+        self::assertFalse($this->repository->isRetired('does-not-exist'));
+        self::assertFalse($this->repository->isRetired('credential-id-active-1'));
+        self::assertFalse($this->repository->isRetired('credential-id-pid2'));
+
+        $connection = $this->getConnectionPool()->getConnectionForTable('tx_nrpasskeysfe_credential');
+        foreach (['credential-id-active-1' => ['revoked_at' => 1700000000], 'credential-id-pid2' => ['deleted' => 1]] as $credentialId => $change) {
+            $uid = $this->repository->findByCredentialId($credentialId)?->getUid();
+            self::assertSame(1, $connection->update('tx_nrpasskeysfe_credential', $change, ['uid' => $uid]));
+        }
+
+        self::assertTrue($this->repository->isRetired('credential-id-active-1'));
+        self::assertTrue($this->repository->isRetired('credential-id-pid2'));
+    }
+
+    // ---------------------------------------------------------------
     // findByCredentialIdScoped() — site + storage scoped
     // ---------------------------------------------------------------
 

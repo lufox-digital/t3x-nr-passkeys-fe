@@ -67,6 +67,32 @@ final readonly class FrontendCredentialRepository
     }
 
     /**
+     * Whether this store knows the credential ID and no longer accepts it: a user
+     * or an administrator removed or revoked it. False for an ID the store has
+     * never seen, which can be a valid passkey of the backend or of another
+     * application with the same relying party ID.
+     */
+    public function isRetired(string $credentialId): bool
+    {
+        $queryBuilder = $this->getQueryBuilder();
+        $queryBuilder->getRestrictions()->removeAll();
+
+        return $queryBuilder
+            ->select('uid')
+            ->from(self::TABLE)
+            ->where(
+                // BINARY for the reason given in findByCredentialId().
+                $queryBuilder->expr()->eq('credential_id', $queryBuilder->createNamedParameter($credentialId, ParameterType::BINARY)),
+                $queryBuilder->expr()->or(
+                    $queryBuilder->expr()->eq('deleted', 1),
+                    $queryBuilder->expr()->gt('revoked_at', 0),
+                ),
+            )
+            ->executeQuery()
+            ->fetchOne() !== false;
+    }
+
+    /**
      * Find a credential by its WebAuthn credential ID, scoped to a storage PID and site.
      *
      * Used when the login context (site, storage folder) is known.

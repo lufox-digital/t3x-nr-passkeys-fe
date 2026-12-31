@@ -460,9 +460,9 @@
     }
 
     try { sessionStorage.removeItem('nr_passkeys_fe_attempt'); } catch (e) { /* ignore */ }
-    // The server confirmed this credential ID is not (or no longer) registered.
-    // Tell the platform authenticator / password manager so it can prune the
-    // orphaned passkey instead of offering it again (WebAuthn Signal API).
+    // The server confirmed that this passkey was withdrawn there. Tell the
+    // platform authenticator / password manager so it can prune the orphaned
+    // passkey instead of offering it again (WebAuthn Signal API).
     if (verifyData.reason === 'unknown_credential') {
       signalUnknownCredential(options.rpId, credentialResponse.id);
     }
