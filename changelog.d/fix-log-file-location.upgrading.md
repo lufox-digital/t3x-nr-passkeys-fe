@@ -1,0 +1,2 @@
+- `netresearch/nr-passkeys-be` 1.2 or later is required.
+- The previous log file `typo3temp/var/log/passkey_fe_auth.log` below the public directory stays where it is. It can hold IP addresses and hashes of user names. Delete it, or keep it for as long as your retention rules allow.

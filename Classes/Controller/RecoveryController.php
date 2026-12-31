@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Netresearch\NrPasskeysFe\Controller;
 
+use Netresearch\NrPasskeysBe\Service\ExtensionConfigurationService;
 use Netresearch\NrPasskeysBe\Service\RateLimiterService;
 use Netresearch\NrPasskeysFe\Event\RecoveryCodesGeneratedEvent;
 use Netresearch\NrPasskeysFe\Service\FrontendUserLookupService;
@@ -50,6 +51,7 @@ final readonly class RecoveryController
         private FrontendUserLookupService $userLookupService,
         private EventDispatcherInterface $eventDispatcher,
         private LoggerInterface $logger,
+        private ExtensionConfigurationService $configurationService,
     ) {}
 
     /**
@@ -157,7 +159,7 @@ final readonly class RecoveryController
         if ($feUserUid === null || !$valid) {
             $this->rateLimiterService->recordFailure($account, $ip, false);
             $this->logger->warning('FE recovery code verification failed', [
-                'username_hash' => hash('sha256', $username),
+                'username_hash' => $this->configurationService->hashUsername($username),
                 'ip'            => $ip,
             ]);
 

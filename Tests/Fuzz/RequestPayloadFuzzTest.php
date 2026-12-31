@@ -282,6 +282,7 @@ final class RequestPayloadFuzzTest extends TestCase
             $this->createStub(FrontendUserLookupService::class),
             $this->createStub(EventDispatcherInterface::class),
             new NullLogger(),
+            $this->createStub(ExtensionConfigurationService::class),
         );
     }
 

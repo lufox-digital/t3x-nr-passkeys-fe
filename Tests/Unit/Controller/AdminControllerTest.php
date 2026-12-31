@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Netresearch\NrPasskeysFe\Tests\Unit\Controller;
 
+use Netresearch\NrPasskeysBe\Service\ExtensionConfigurationService;
 use Netresearch\NrPasskeysBe\Service\RateLimiterService;
 use Netresearch\NrPasskeysFe\Controller\AdminController;
 use Netresearch\NrPasskeysFe\Domain\Model\FrontendCredential;
@@ -62,6 +63,7 @@ final class AdminControllerTest extends TestCase
             new NullLogger(),
             $this->groupEnforcementService,
             $this->enforcementService,
+            $this->createStub(ExtensionConfigurationService::class),
         );
     }
 
@@ -83,6 +85,7 @@ final class AdminControllerTest extends TestCase
             new NullLogger(),
             $groupEnforcementService ?? $this->groupEnforcementService,
             $enforcementService ?? $this->enforcementService,
+            $this->createStub(ExtensionConfigurationService::class),
         );
     }
 

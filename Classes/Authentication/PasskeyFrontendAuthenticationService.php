@@ -11,6 +11,7 @@ namespace Netresearch\NrPasskeysFe\Authentication;
 
 use JsonException;
 use Netresearch\NrPasskeysBe\Service\ChallengeService;
+use Netresearch\NrPasskeysBe\Service\ExtensionConfigurationService;
 use Netresearch\NrPasskeysBe\Service\RateLimiterService;
 use Netresearch\NrPasskeysFe\Service\ConsumedTokenStore;
 use Netresearch\NrPasskeysFe\Service\FrontendCredentialRepository;
@@ -36,7 +37,6 @@ use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 use function array_key_exists;
 use function assert;
 use function bin2hex;
-use function hash;
 use function is_array;
 use function is_numeric;
 use function is_string;
@@ -68,6 +68,8 @@ final class PasskeyFrontendAuthenticationService extends AbstractAuthenticationS
     private ?SiteConfigurationService $siteConfigService = null;
 
     private ?ChallengeService $challengeService = null;
+
+    private ?ExtensionConfigurationService $configurationService = null;
 
     /**
      * Decoded passkey payload from uident, cached per request.
@@ -105,7 +107,7 @@ final class PasskeyFrontendAuthenticationService extends AbstractAuthenticationS
         }
 
         $this->getLogger()->info('FE passkey login attempt', [
-            'username_hash'    => hash('sha256', $username),
+            'username_hash'    => $this->hashUsername($username),
             'assertion_length' => strlen($payload['assertion'] ?? ''),
         ]);
 
@@ -140,7 +142,7 @@ final class PasskeyFrontendAuthenticationService extends AbstractAuthenticationS
         if (!is_array($user)) {
             // Don't reveal whether user exists
             $this->getLogger()->info('FE passkey login attempt for unknown user', [
-                'username_hash' => hash('sha256', $username),
+                'username_hash' => $this->hashUsername($username),
             ]);
 
             return false;
@@ -153,7 +155,7 @@ final class PasskeyFrontendAuthenticationService extends AbstractAuthenticationS
             $this->getRateLimiterService()->checkLockout((string) (is_numeric($user['uid'] ?? null) ? (int) $user['uid'] : 0), $ip);
         } catch (Throwable) {
             $this->getLogger()->warning('FE passkey login blocked: account locked out', [
-                'username_hash' => hash('sha256', $username),
+                'username_hash' => $this->hashUsername($username),
             ]);
 
             return false;
@@ -268,7 +270,7 @@ final class PasskeyFrontendAuthenticationService extends AbstractAuthenticationS
 
             $this->getLogger()->info('FE passkey authentication successful', [
                 'fe_user_uid'    => $user['uid'] ?? 0,
-                'username_hash'  => hash('sha256', $username),
+                'username_hash'  => $this->hashUsername($username),
                 'credential_uid' => $result['credential']->getUid(),
             ]);
 
@@ -284,7 +286,7 @@ final class PasskeyFrontendAuthenticationService extends AbstractAuthenticationS
 
             $this->getLogger()->warning('FE passkey authentication failed', [
                 'fe_user_uid'   => $user['uid'] ?? 0,
-                'username_hash' => hash('sha256', $username),
+                'username_hash' => $this->hashUsername($username),
                 'error_code'    => $e->getCode(),
                 'error_message' => $e->getMessage(),
                 'ip'            => $ip,
@@ -571,6 +573,13 @@ final class PasskeyFrontendAuthenticationService extends AbstractAuthenticationS
         }
 
         return $this->challengeService;
+    }
+
+    private function hashUsername(string $username): string
+    {
+        $this->configurationService ??= GeneralUtility::makeInstance(ExtensionConfigurationService::class);
+
+        return $this->configurationService->hashUsername($username);
     }
 
     private function getLogger(): LoggerInterface

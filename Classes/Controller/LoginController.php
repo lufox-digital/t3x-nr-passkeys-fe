@@ -30,7 +30,6 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use Webauthn\Exception\InvalidDataException;
 
 use function bin2hex;
-use function hash;
 use function hrtime;
 use function intdiv;
 use function is_array;
@@ -173,7 +172,7 @@ final readonly class LoginController
             ]), $deadline);
         } catch (Throwable $e) {
             $this->logger->error('FE assertion options failed', [
-                'username_hash' => hash('sha256', $username),
+                'username_hash' => $this->configurationService->hashUsername($username),
                 'error'         => $e->getMessage(),
             ]);
 

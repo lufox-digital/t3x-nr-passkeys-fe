@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Netresearch\NrPasskeysFe\Tests\Unit\Controller;
 
+use Netresearch\NrPasskeysBe\Service\ExtensionConfigurationService;
 use Netresearch\NrPasskeysBe\Service\RateLimiterService;
 use Netresearch\NrPasskeysFe\Controller\RecoveryController;
 use Netresearch\NrPasskeysFe\Event\RecoveryCodesGeneratedEvent;
@@ -69,6 +70,7 @@ final class RecoveryControllerTest extends TestCase
             $this->userLookupService,
             $this->createStub(EventDispatcherInterface::class),
             new NullLogger(),
+            $this->createStub(ExtensionConfigurationService::class),
         );
     }
 
@@ -90,7 +92,7 @@ final class RecoveryControllerTest extends TestCase
 
             return $event;
         });
-        $this->subject = new RecoveryController($this->recoveryCodeService, $this->rateLimiterService, $this->userLookupService, $dispatcher, new NullLogger());
+        $this->subject = new RecoveryController($this->recoveryCodeService, $this->rateLimiterService, $this->userLookupService, $dispatcher, new NullLogger(), $this->createStub(ExtensionConfigurationService::class));
         $request       = $this->buildRequestWithUser(42);
         $response      = $this->subject->generateAction($request);
 
@@ -109,7 +111,7 @@ final class RecoveryControllerTest extends TestCase
         $codes->expects(self::never())->method('generate');
         $dispatcher = $this->createMock(EventDispatcherInterface::class);
         $dispatcher->expects(self::never())->method('dispatch');
-        $controller = new RecoveryController($codes, $this->rateLimiterService, $lookup, $dispatcher, new NullLogger());
+        $controller = new RecoveryController($codes, $this->rateLimiterService, $lookup, $dispatcher, new NullLogger(), $this->createStub(ExtensionConfigurationService::class));
         self::assertSame(403, $controller->generateAction($this->buildRequestWithUser(42))->getStatusCode());
     }
 

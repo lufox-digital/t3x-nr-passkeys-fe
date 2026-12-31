@@ -14,6 +14,7 @@ use Netresearch\NrPasskeysFe\Controller\Plugin\LoginPluginController;
 use Netresearch\NrPasskeysFe\Controller\Plugin\ManagementPluginController;
 use Netresearch\NrPasskeysFe\Form\Element\PasskeyFeInfoElement;
 use TYPO3\CMS\Core\Cache\Backend\FileBackend;
+use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Log\LogLevel;
 use TYPO3\CMS\Core\Log\Writer\FileWriter;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
@@ -71,10 +72,12 @@ ExtensionManagementUtility::addService(
     ],
 );
 
-// Security audit logging for FE passkey authentication events
+// Log file for WARNING and above, below the var path of TYPO3. An unwritable
+// directory makes the FileWriter throw, and then every request that logs a
+// warning fails.
 $GLOBALS['TYPO3_CONF_VARS']['LOG']['Netresearch']['NrPasskeysFe']['writerConfiguration'][LogLevel::WARNING] ??= [
     FileWriter::class => [
-        'logFile' => 'typo3temp/var/log/passkey_fe_auth.log',
+        'logFile' => Environment::getVarPath() . '/log/passkey_fe_auth.log',
     ],
 ];
 
