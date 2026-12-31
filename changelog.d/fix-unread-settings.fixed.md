@@ -1,1 +1,0 @@
-- The manual no longer describes `userVerification` as a setting of the frontend, where user verification is always required. It names the host name of the site base, not `HTTP_HOST`, as the default of `rpId`, and describes the settings that the extension reads.

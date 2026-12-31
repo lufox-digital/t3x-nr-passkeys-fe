@@ -1,2 +1,0 @@
-- The backend module revokes a passkey, revokes all passkeys of a user and resets the grace period of a user again. The confirmation dialog of these three actions did not react to its buttons, so nothing was sent.
-- In the backend module, the keyboard focus returns to the control that was used when the password dialog or a confirmation dialog closes. On TYPO3 13.4 it was lost after every such dialog, on 14.3 after an action with two dialogs. After an action whose button is gone or disabled, the Tab key goes on from the place of that button.

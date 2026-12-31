@@ -9,6 +9,96 @@
 Changelog
 =========
 
+Version 3.2.0
+=============
+
+*Revoke and reset work again in the backend module, grace period in the module*
+
+Upgrading from 3.1
+------------------
+
+- **Repeat what you did with Revoke, Revoke all and Reset grace period.** The
+  three buttons in the backend module sent no request, so the passkeys stayed
+  active.
+
+- **nr_passkeys_be 1.2 or later is required.** Update with
+  ``composer update netresearch/nr-passkeys-fe -W``, then clear all caches.
+
+- **Old log file.** ``typo3temp/var/log/passkey_fe_auth.log`` below the public
+  directory stays where it is. It can hold IP addresses and hashes of user
+  names. Delete it, or keep it for as long as your retention rules allow.
+
+- **Grace period.** Before the update, look at every frontend user group with
+  the level Required. A Required group with 0 days has no grace period, also
+  for a user who is in a second Required group with more days. After the
+  update, such a user without a passkey has to register one on the next page
+  view and cannot skip it. To give the members a grace period, enter the days
+  in the record of the group that has 0.
+
+Bugfixes
+--------
+
+- **Revoke, Revoke all and Reset grace period.** The confirmation dialog of
+  these three actions did not react to its buttons. They send their request
+  again. The keyboard focus returns to the control that was used when a
+  dialog closes.
+
+- **Grace period of a user in several groups.** The shortest grace period of
+  the groups with the strictest level always applies, and 0 days means no
+  grace period. The result depended on the order of the groups.
+
+- **Log file.** ``passkey_fe_auth.log`` is written to ``log/`` below the var
+  path of TYPO3. Where the previous directory was not writable, every request
+  that logged a warning failed. User names in the log are hashed with a key of
+  the installation. A log writer of your own for ``Netresearch.NrPasskeysFe``
+  stays in force.
+
+- **Passkey tab.** With the extension setting ``enableFePasskeys`` disabled,
+  the felogin form shows the password form alone.
+
+- **Unknown passkeys.** The login reports a passkey to the browser as unknown
+  only when it was removed or revoked in this extension. The browser may
+  delete a reported passkey, although it can be valid for the backend or for
+  another application with the same RP ID.
+
+- **0 days in the group record.** The record of a frontend user group accepts
+  0 days as the grace period. Its smallest value was 1.
+
+- **Manual.** It describes the settings that the extension reads. User
+  verification is always required in the frontend, and the default of
+  ``rpId`` is the host name of the site base.
+
+Features
+--------
+
+- **Grace period in the backend module.** The module shows the days beside the
+  enforcement level of a frontend user group and saves both when the
+  administrator clicks Save. When a group without a grace period changes to
+  Required, the module proposes 14 days. An administrator who wants no grace
+  period enters 0.
+
+- **Extension settings.** The extension configuration lists all settings that
+  the extension reads. The defaults are the values that applied before, and
+  stored values stay valid.
+
+Changes
+-------
+
+- **Constructors.** ``AdminController`` and ``RecoveryController`` take one more
+  argument, ``ExtensionConfigurationService``. This concerns only code that
+  creates these classes itself. The constructors of controllers and services
+  that TYPO3 builds are not part of the public API.
+
+Deprecated
+----------
+
+- **Settings without effect.** ``recoveryCodeCount``,
+  ``defaultEnforcementLevel`` and ``magicLinkEnabled`` and their methods
+  ``getRecoveryCodeCount()``, ``getDefaultEnforcementLevel()`` and
+  ``isMagicLinkEnabled()`` in ``FrontendConfiguration`` have no effect and
+  will be removed in 4.0.0. A recovery set has 10 codes as before, and the
+  enforcement level is set per site and per group.
+
 Version 3.1.0
 =============
 

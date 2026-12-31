@@ -1,2 +1,0 @@
-- The backend module shows the days of the grace period beside the enforcement level of a frontend user group and lets administrators change them. A group that existed before the extension was installed has 0 days, so choosing Required there gave its members no grace period, and nothing said so. When such a group changes to Required, the module now proposes 14 days before the save. An administrator who wants no grace period enters 0, and this 0 is stored.
-- The group record accepts 0 days as the grace period. Its smallest value was 1.

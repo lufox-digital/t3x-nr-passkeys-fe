@@ -1,1 +1,0 @@
-- The constructors of `AdminController` and `RecoveryController` take one more argument, `ExtensionConfigurationService`. This concerns only code that creates these classes itself. The developer guide says now that the constructors of controllers and services that TYPO3 builds are not part of the public API.

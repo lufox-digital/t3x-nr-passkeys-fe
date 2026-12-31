@@ -1,1 +1,0 @@
-- With the extension setting `enableFePasskeys` disabled, the felogin form shows the password form alone. Until now, it opened with the passkey tab, whose button did nothing, and the password form was one tab away. The recovery code form, which is part of the passkey tab, is hidden too.
