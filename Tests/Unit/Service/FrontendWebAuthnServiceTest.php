@@ -509,6 +509,36 @@ final class FrontendWebAuthnServiceTest extends TestCase
     }
 
     // ---------------------------------------------------------------
+    // isRetiredCredential() — "true" lets the browser remove the passkey
+    // ---------------------------------------------------------------
+
+    #[Test]
+    public function onlyAWithdrawnPasskeyIsRetired(): void
+    {
+        $this->credentialRepository->method('isRetired')
+            ->willReturnCallback(static fn (string $credentialId): bool => $credentialId === 'withdrawn-key');
+
+        self::assertTrue($this->subject->isRetiredCredential($this->buildAssertionJson('withdrawn-key')));
+        self::assertFalse($this->subject->isRetiredCredential($this->buildAssertionJson('other-key')));
+    }
+
+    #[Test]
+    public function aBrokenAssertionIsNotRetired(): void
+    {
+        $this->credentialRepository->method('isRetired')->willReturn(true);
+
+        self::assertFalse($this->subject->isRetiredCredential('{broken'));
+    }
+
+    #[Test]
+    public function aFailedLookupIsNotRetired(): void
+    {
+        $this->credentialRepository->method('isRetired')->willThrowException(new RuntimeException('Database unavailable'));
+
+        self::assertFalse($this->subject->isRetiredCredential($this->buildAssertionJson()));
+    }
+
+    // ---------------------------------------------------------------
     // credentialToSource() AAGUID handling
     // ---------------------------------------------------------------
 
