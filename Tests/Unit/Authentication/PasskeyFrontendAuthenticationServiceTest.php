@@ -105,15 +105,24 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
             ->method('verifyChallengeToken')
             ->willReturnArgument(0);
 
-        GeneralUtility::addInstance(FrontendWebAuthnService::class, $this->webAuthnService);
-        GeneralUtility::addInstance(FrontendRateLimiter::class, new FrontendRateLimiter($this->rateLimiterService));
+        $this->subject = $this->createSubject($this->webAuthnService, $this->rateLimiterService, $this->logger);
+    }
+
+    private function createSubject(
+        FrontendWebAuthnService $webAuthnService,
+        RateLimiterService $rateLimiterService,
+        LoggerInterface $logger,
+    ): PasskeyFrontendAuthenticationService {
+        GeneralUtility::addInstance(FrontendWebAuthnService::class, $webAuthnService);
+        GeneralUtility::addInstance(FrontendRateLimiter::class, new FrontendRateLimiter($rateLimiterService));
         GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
         GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
         GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
         $this->addConfigurationService();
+        $subject = new PasskeyFrontendAuthenticationService();
+        $this->injectLogger($subject, $logger);
 
-        $this->subject = new PasskeyFrontendAuthenticationService();
-        $this->injectLogger($this->subject, $this->logger);
+        return $subject;
     }
 
     private function addConfigurationService(): void
@@ -339,14 +348,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::purgeInstances();
         $webAuthnService    = $this->createMock(FrontendWebAuthnService::class);
         $rateLimiterService = $this->createMock(RateLimiterService::class);
-        GeneralUtility::addInstance(FrontendWebAuthnService::class, $webAuthnService);
-        GeneralUtility::addInstance(FrontendRateLimiter::class, new FrontendRateLimiter($rateLimiterService));
-        GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
-        GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
-        GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
-        $this->addConfigurationService();
-        $subject = new PasskeyFrontendAuthenticationService();
-        $this->injectLogger($subject, $this->logger);
+        $subject            = $this->createSubject($webAuthnService, $rateLimiterService, $this->logger);
 
         $subject->login = [
             'uname'  => 'frontend_user',
@@ -460,14 +462,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::purgeInstances();
         $webAuthnService    = $this->createMock(FrontendWebAuthnService::class);
         $rateLimiterService = $this->createMock(RateLimiterService::class);
-        GeneralUtility::addInstance(FrontendWebAuthnService::class, $webAuthnService);
-        GeneralUtility::addInstance(FrontendRateLimiter::class, new FrontendRateLimiter($rateLimiterService));
-        GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
-        GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
-        GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
-        $this->addConfigurationService();
-        $subject = new PasskeyFrontendAuthenticationService();
-        $this->injectLogger($subject, $this->logger);
+        $subject            = $this->createSubject($webAuthnService, $rateLimiterService, $this->logger);
 
         $subject->login = [
             'uname'  => 'frontend_user',
@@ -502,14 +497,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         $webAuthnService    = $this->createStub(FrontendWebAuthnService::class);
         $rateLimiterService = $this->createMock(RateLimiterService::class);
         $logger             = $this->createMock(LoggerInterface::class);
-        GeneralUtility::addInstance(FrontendWebAuthnService::class, $webAuthnService);
-        GeneralUtility::addInstance(FrontendRateLimiter::class, new FrontendRateLimiter($rateLimiterService));
-        GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
-        GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
-        GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
-        $this->addConfigurationService();
-        $subject = new PasskeyFrontendAuthenticationService();
-        $this->injectLogger($subject, $logger);
+        $subject            = $this->createSubject($webAuthnService, $rateLimiterService, $logger);
 
         $subject->login = [
             'uname'  => 'testuser',
@@ -546,14 +534,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::purgeInstances();
         $webAuthnService    = $this->createMock(FrontendWebAuthnService::class);
         $rateLimiterService = $this->createMock(RateLimiterService::class);
-        GeneralUtility::addInstance(FrontendWebAuthnService::class, $webAuthnService);
-        GeneralUtility::addInstance(FrontendRateLimiter::class, new FrontendRateLimiter($rateLimiterService));
-        GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
-        GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
-        GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
-        $this->addConfigurationService();
-        $subject = new PasskeyFrontendAuthenticationService();
-        $this->injectLogger($subject, $this->logger);
+        $subject            = $this->createSubject($webAuthnService, $rateLimiterService, $this->logger);
 
         $subject->login = [
             'uname'  => 'locked_user',
@@ -589,14 +570,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::purgeInstances();
         $webAuthnService    = $this->createStub(FrontendWebAuthnService::class);
         $rateLimiterService = $this->createMock(RateLimiterService::class);
-        GeneralUtility::addInstance(FrontendWebAuthnService::class, $webAuthnService);
-        GeneralUtility::addInstance(FrontendRateLimiter::class, new FrontendRateLimiter($rateLimiterService));
-        GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
-        GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
-        GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
-        $this->addConfigurationService();
-        $subject = new PasskeyFrontendAuthenticationService();
-        $this->injectLogger($subject, $this->logger);
+        $subject            = $this->createSubject($webAuthnService, $rateLimiterService, $this->logger);
 
         $subject->login = [
             'uname'  => 'frontend_user',
