@@ -61,6 +61,7 @@ Resources/
       PasskeyLogin.js          -> Login form passkey flow (WebAuthn)
       PasskeyManagement.js     -> Self-service management panel
       PasskeyRecovery.js       -> Recovery code login form
+      ReturnFocus.js           -> Keyboard focus after a backend dialog
       PasskeyRecoveryCodes.js  -> Recovery code generation display
       PasskeyUtils.js          -> Shared utilities (base64url, DOM helpers, buildEidUrl)
 ```

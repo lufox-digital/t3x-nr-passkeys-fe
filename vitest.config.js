@@ -17,6 +17,10 @@ export default defineConfig({
                 find: /^@typo3\/(.*)$/,
                 replacement: fileURLToPath(new URL('./Tests/JavaScript/Stubs/typo3/', import.meta.url)) + '$1',
             },
+            {
+                find: /^@netresearch\/nr-passkeys-fe\/(.*)$/,
+                replacement: fileURLToPath(new URL('./Resources/Public/JavaScript/', import.meta.url)) + '$1',
+            },
         ],
     },
     test: {

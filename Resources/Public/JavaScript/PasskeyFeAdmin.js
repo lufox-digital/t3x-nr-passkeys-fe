@@ -17,6 +17,7 @@ import { sudoModeInterceptor } from '@typo3/backend/security/sudo-mode-intercept
 import Modal from '@typo3/backend/modal.js';
 import Notification from '@typo3/backend/notification.js';
 import DocumentService from '@typo3/core/document-service.js';
+import { returnFocus } from '@netresearch/nr-passkeys-fe/ReturnFocus.js';
 
 class PasskeyFeAdmin {
   constructor() {
@@ -147,6 +148,7 @@ class PasskeyFeAdmin {
       body.gracePeriodDays = gracePeriodDays.valueAsNumber;
     }
 
+    const control = document.activeElement;
     form.setAttribute('aria-busy', 'true');
 
     try {
@@ -182,6 +184,7 @@ class PasskeyFeAdmin {
       Notification.error(this.translate('js.enforcement.failed', 'Update failed'), message);
     } finally {
       form.removeAttribute('aria-busy');
+      await returnFocus(control);
     }
   }
 
@@ -385,6 +388,8 @@ class PasskeyFeAdmin {
       button.disabled = false;
       const message = await this.extractErrorMessage(error);
       Notification.error(this.translate('js.revoke.failed', 'Revoke failed'), message);
+    } finally {
+      await returnFocus(button);
     }
   }
 
@@ -446,6 +451,7 @@ class PasskeyFeAdmin {
       if (btn) {
         btn.disabled = false;
       }
+      await returnFocus(btn);
     }
   }
 
@@ -517,6 +523,8 @@ class PasskeyFeAdmin {
       }
       const message = await this.extractErrorMessage(error);
       Notification.error(this.translate('js.unlock.failed', 'Reset failed'), message);
+    } finally {
+      await returnFocus(btn);
     }
   }
 
@@ -577,6 +585,7 @@ class PasskeyFeAdmin {
       if (btn) {
         btn.disabled = false;
       }
+      await returnFocus(btn);
     }
   }
 
@@ -592,7 +601,9 @@ class PasskeyFeAdmin {
    * @returns {Promise<boolean>}
    */
   confirm(title, message) {
+    const control = document.activeElement;
     const dialog = Modal.confirm(title, message);
+    void returnFocus(control);
 
     return new Promise((resolve) => {
       dialog.addEventListener('confirm.button.ok', () => {
