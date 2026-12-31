@@ -47,8 +47,8 @@ before accessing the site. This interstitial:
 - Explains why a passkey is required.
 - Provides the enrollment form.
 - Shows remaining grace period days (for ``required`` level).
-- When the grace period expires or level is ``enforced``, skipping
-  is disabled.
+- Without a grace period, after it expires, or when the level is
+  ``enforced``, skipping is disabled.
 
 See :ref:`enforcement` for details on configuring enforcement levels.
 

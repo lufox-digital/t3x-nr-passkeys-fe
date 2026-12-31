@@ -57,7 +57,8 @@ Settings are added to the site's :file:`config.yaml` file or via the
    - ``off`` -- Passkeys are optional; no prompts or interstitials.
    - ``encourage`` -- Users without passkeys see a dismissible banner.
    - ``required`` -- Users without passkeys see an enrollment
-     interstitial after login. Skippable during the grace period.
+     interstitial after login. The site level has no grace period: only a
+     user with a ``required`` group that has one can skip.
    - ``enforced`` -- Users without passkeys cannot bypass the
      interstitial. Grace period skipping is disabled.
 

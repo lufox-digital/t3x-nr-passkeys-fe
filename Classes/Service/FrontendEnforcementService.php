@@ -26,6 +26,7 @@ use function array_values;
 use function is_array;
 use function is_numeric;
 use function is_string;
+use function min;
 use function str_starts_with;
 use function time;
 
@@ -109,7 +110,7 @@ final class FrontendEnforcementService
             $effectiveGraceDays = 0;
         }
 
-        // If site severity is higher than group, take site level (no group grace days)
+        // The site level has no grace period, and the days of a weaker group do not apply to it
         if ($siteSeverity > $groupSeverity) {
             $effectiveGraceDays = 0;
         }
@@ -283,13 +284,9 @@ final class FrontendEnforcementService
             if ($levelSeverity > $currentSeverity) {
                 $effectiveLevel     = $level;
                 $effectiveGraceDays = $graceDays;
-            } elseif (
-                $levelSeverity === $currentSeverity
-                && $levelSeverity > 0
-                && ($effectiveGraceDays === 0 || $graceDays < $effectiveGraceDays)
-            ) {
-                // At same severity, pick the shortest grace period
-                $effectiveGraceDays = $graceDays;
+            } elseif ($levelSeverity === $currentSeverity) {
+                // At same severity, pick the shortest grace period; 0 days means none
+                $effectiveGraceDays = min($effectiveGraceDays, $graceDays);
             }
         }
 

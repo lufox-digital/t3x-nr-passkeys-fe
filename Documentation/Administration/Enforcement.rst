@@ -30,9 +30,10 @@ Encourage
 
 Required
     Users without a passkey see an enrollment interstitial after
-    login. They can skip the interstitial during the grace period
-    (configurable, default 14 days). After the grace period expires,
-    they must enroll to continue.
+    login. They can skip the interstitial during the grace period of
+    their user groups (configurable, 14 days for a new group). After the
+    grace period expires, or without a grace period, they must enroll to
+    continue.
 
 Enforced
     Users without a passkey cannot bypass the enrollment interstitial.
@@ -51,8 +52,11 @@ The effective enforcement level for a user is determined by:
    belongs to wins. A group whose stored level is empty counts as ``off``;
    any other unknown value is invalid, and password logins of the group's
    members are refused.
-3. **Grace period** -- The shortest grace period across applicable
-   groups wins.
+3. **Grace period** -- The shortest grace period of the groups with the
+   strictest level wins, in whatever order the groups are assigned.
+   0 days means no grace period. The site level has no grace period of its
+   own: when the site is stricter than all groups of the user, there is
+   none.
 
 The ``EnforcementLevelResolvedEvent`` PSR-14 event allows listeners to
 further override the resolved level (see :ref:`events-reference`).
@@ -106,4 +110,6 @@ periods, so a 14-day grace period shows 14 days at its start and 1 day
 during its last 24 hours.
 
 Per-group grace period days are stored in ``fe_groups.passkey_grace_period_days``.
-The shortest grace period across all applicable groups wins.
+A group that existed before the extension was installed has 0 days, that is
+no grace period, until a value is saved in the group record. Setting the level
+in the backend module does not change the days.
