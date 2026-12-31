@@ -11,6 +11,7 @@ namespace Netresearch\NrPasskeysFe\Tests\Unit\Authentication;
 
 use Doctrine\DBAL\Result;
 use Netresearch\NrPasskeysBe\Service\ChallengeService;
+use Netresearch\NrPasskeysBe\Service\ExtensionConfigurationService;
 use Netresearch\NrPasskeysBe\Service\RateLimiterService;
 use Netresearch\NrPasskeysFe\Authentication\PasskeyFrontendAuthenticationService;
 use Netresearch\NrPasskeysFe\Domain\Dto\FrontendEnforcementStatus;
@@ -109,9 +110,17 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
         GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
         GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
+        $this->addConfigurationService();
 
         $this->subject = new PasskeyFrontendAuthenticationService();
         $this->injectLogger($this->subject, $this->logger);
+    }
+
+    private function addConfigurationService(): void
+    {
+        $configurationService = $this->createStub(ExtensionConfigurationService::class);
+        $configurationService->method('hashUsername')->willReturn('keyed-hash');
+        GeneralUtility::addInstance(ExtensionConfigurationService::class, $configurationService);
     }
 
     protected function tearDown(): void
@@ -243,6 +252,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
 
         // Provide fresh instances for this service instance
         GeneralUtility::addInstance(FrontendRateLimiter::class, new FrontendRateLimiter($rateLimiterService));
+        $this->addConfigurationService();
 
         $rateLimiterService
             ->expects(self::once())
@@ -334,6 +344,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
         GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
         GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
+        $this->addConfigurationService();
         $subject = new PasskeyFrontendAuthenticationService();
         $this->injectLogger($subject, $this->logger);
 
@@ -399,6 +410,8 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
             GeneralUtility::addInstance($className, $instance);
         }
 
+        $this->addConfigurationService();
+
         $service = $mockedMethods === []
             ? new PasskeyFrontendAuthenticationService()
             : $this->getMockBuilder(PasskeyFrontendAuthenticationService::class)->onlyMethods($mockedMethods)->getMock();
@@ -452,6 +465,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
         GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
         GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
+        $this->addConfigurationService();
         $subject = new PasskeyFrontendAuthenticationService();
         $this->injectLogger($subject, $this->logger);
 
@@ -493,6 +507,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
         GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
         GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
+        $this->addConfigurationService();
         $subject = new PasskeyFrontendAuthenticationService();
         $this->injectLogger($subject, $logger);
 
@@ -513,7 +528,10 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         $logger
             ->expects(self::once())
             ->method('warning')
-            ->with('FE passkey authentication failed', self::anything());
+            ->with(
+                'FE passkey authentication failed',
+                self::callback(static fn (array $context): bool => $context['username_hash'] === 'keyed-hash'),
+            );
 
         $user = ['uid' => 5, 'username' => 'testuser'];
 
@@ -533,6 +551,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
         GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
         GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
+        $this->addConfigurationService();
         $subject = new PasskeyFrontendAuthenticationService();
         $this->injectLogger($subject, $this->logger);
 
@@ -575,6 +594,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::addInstance(FrontendEnforcementService::class, $this->enforcementService);
         GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
         GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
+        $this->addConfigurationService();
         $subject = new PasskeyFrontendAuthenticationService();
         $this->injectLogger($subject, $this->logger);
 
@@ -872,6 +892,7 @@ final class PasskeyFrontendAuthenticationServiceTest extends TestCase
         GeneralUtility::addInstance(FrontendRateLimiter::class, new FrontendRateLimiter($this->rateLimiterService));
         GeneralUtility::addInstance(SiteConfigurationService::class, $this->siteConfigService);
         GeneralUtility::addInstance(ChallengeService::class, $this->challengeService);
+        $this->addConfigurationService();
 
         $expectedUser = ['uid' => 42, 'username' => 'frontend_user'];
         $service->expects(self::once())->method('fetchUserRecord')->willReturn($expectedUser);

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Netresearch\NrPasskeysFe\Controller;
 
+use Netresearch\NrPasskeysBe\Service\ExtensionConfigurationService;
 use Netresearch\NrPasskeysBe\Service\RateLimiterService;
 use Netresearch\NrPasskeysFe\Domain\Model\FrontendCredential;
 use Netresearch\NrPasskeysFe\Service\FrontendCredentialRepository;
@@ -52,6 +53,7 @@ final readonly class AdminController
         private LoggerInterface $logger,
         private FrontendGroupEnforcementService $groupEnforcementService,
         private FrontendEnforcementService $enforcementService,
+        private ExtensionConfigurationService $configurationService,
     ) {}
 
     /**
@@ -203,7 +205,7 @@ final readonly class AdminController
         $this->logger->info('Admin unlocked FE user account', [
             'admin_uid'     => $adminUid,
             'fe_user_uid'   => $feUserUid,
-            'username_hash' => hash('sha256', $username),
+            'username_hash' => $this->configurationService->hashUsername($username),
         ]);
 
         return new JsonResponse(['status' => 'ok']);

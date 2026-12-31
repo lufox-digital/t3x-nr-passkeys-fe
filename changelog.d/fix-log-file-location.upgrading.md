@@ -1,0 +1,1 @@
+- `netresearch/nr-passkeys-be` 1.2 or later is required.
