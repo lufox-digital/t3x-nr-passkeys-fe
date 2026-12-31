@@ -17,7 +17,7 @@ dependencies and are loaded via TYPO3's ES module import map.
 ## Setup
 
 - No build step: JS ships as-is (no bundler, no transpiler).
-- For JS tests: `npm install` at the repo root (Vitest is a dev dependency).
+- For JS tests: `npm install` at the repo root (Vitest is a dev dependency) and `composer install --working-dir=Build/typo3-javascript`.
 
 ## Tests
 

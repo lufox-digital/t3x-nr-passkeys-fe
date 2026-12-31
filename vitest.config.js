@@ -8,7 +8,7 @@ import { defineConfig } from 'vitest/config';
 import { typo3Modules } from './Tests/JavaScript/support/typo3Modules.mjs';
 
 const DIALOGS = 'Tests/JavaScript/Dialogs/**/*.test.js';
-// The versions in Build/typo3-javascript/composer.json
+// Each version has its packages in Build/typo3-javascript/composer.json
 const TYPO3_VERSIONS = ['13.4', '14.3'];
 
 const module = {

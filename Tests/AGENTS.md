@@ -16,7 +16,7 @@ integration, fuzz), PHPat architecture rules, Vitest JS tests, Playwright E2E.
 ## Setup
 
 - PHP suites: `composer install` is enough for unit/fuzz; functional needs a database, which the shared runner provides in containers: `composer ci:test:php:functional` runs it on SQLite (the runner's default), `Build/Scripts/runTests.sh -s functional -d mysql` on MySQL. CI uses SQLite, and MySQL in one cell per TYPO3 version.
-- JS/E2E suites: `npm install` at the repo root (`vitest.config.js` lives there). The dialog tests also need `composer install --working-dir=Build/typo3-javascript`, which puts the JavaScript of the supported TYPO3 versions into `.Build/typo3-javascript/`.
+- JS/E2E suites: `npm install` at the repo root (`vitest.config.js` lives there). Every Vitest run also needs `composer install --working-dir=Build/typo3-javascript`, before the first run and after each change of `Build/typo3-javascript/composer.json`; it puts the JavaScript of the supported TYPO3 versions into `.Build/typo3-javascript/`.
 - E2E needs no DDEV: `Build/Scripts/runTests.sh -s e2e` installs its own TYPO3 in containers.
 
 ## Structure
@@ -122,7 +122,7 @@ composer ci:mutation
 - Located in `Tests/JavaScript/`
 - Test WebAuthn flow stubs, DOM manipulation, error handling
 - Mock `navigator.credentials` and `fetch` globally in setup
-- A test of code that opens a TYPO3 dialog belongs in `Tests/JavaScript/Dialogs/`. It runs once for each TYPO3 version in `Build/typo3-javascript/composer.json`, with TYPO3's own dialog, password dialog and AJAX modules. Do not write a stand-in for a dialog: it accepts an interface that TYPO3 does not have.
+- A test of code that opens a TYPO3 dialog belongs in `Tests/JavaScript/Dialogs/`. It runs once for each TYPO3 version in `TYPO3_VERSIONS` in `vitest.config.js`, with TYPO3's own dialog, password dialog and AJAX modules. Add a new version there and in `Build/typo3-javascript/composer.json`. Do not write a stand-in for a TYPO3 dialog: it accepts an interface that TYPO3 does not have.
 - Config: `vitest.config.js` at project root
 
 ### E2E Tests (Playwright)
@@ -157,7 +157,7 @@ composer ci:mutation
 - Unit test pattern: `Tests/Unit/Service/` (bypass-finals, per-test instances).
 - Functional base class: `Tests/AbstractPasskeyFunctionalTestCase.php`.
 - Site double: `Tests/Integration/SiteStubTrait.php`.
-- JS test pattern: `Tests/JavaScript/PasskeyLogin.test.js` — import the shipped module through `Tests/JavaScript/support/modules.js` and drive it through the DOM; stub only fetch, WebAuthn and browser dialogs. Never re-implement module logic in a test: a copy cannot fail when the shipped code breaks.
+- JS test pattern: `Tests/JavaScript/PasskeyLogin.test.js` — import the shipped module through `Tests/JavaScript/support/modules.js` and drive it through the DOM; stub only fetch, WebAuthn and the dialogs of the browser itself (`confirm`, `alert`). Never re-implement module logic in a test: a copy cannot fail when the shipped code breaks.
 
 ## PR Checklist
 - [ ] New code paths have tests at the level listed under "What Needs Tests"
