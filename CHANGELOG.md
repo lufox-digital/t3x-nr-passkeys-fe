@@ -18,6 +18,7 @@ describes 0.1.0 and the versions from 0.5.0 in full.
 
 ### Upgrading from 3.1
 
+- Repeat what you did with Revoke, Revoke all and Reset grace period. The three buttons in the backend module sent no request, so the passkeys stayed active.
 - `netresearch/nr-passkeys-be` 1.2 or later is required.
 - The previous log file `typo3temp/var/log/passkey_fe_auth.log` below the public directory stays where it is. It can hold IP addresses and hashes of user names. Delete it, or keep it for as long as your retention rules allow.
 
