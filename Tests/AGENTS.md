@@ -16,7 +16,7 @@ integration, fuzz), PHPat architecture rules, Vitest JS tests, Playwright E2E.
 ## Setup
 
 - PHP suites: `composer install` is enough for unit/fuzz; functional needs a database, which the shared runner provides in containers: `composer ci:test:php:functional` runs it on SQLite (the runner's default), `Build/Scripts/runTests.sh -s functional -d mysql` on MySQL. CI uses SQLite, and MySQL in one cell per TYPO3 version.
-- JS/E2E suites: `npm install` at the repo root (`vitest.config.js` lives there).
+- JS/E2E suites: `npm install` at the repo root (`vitest.config.js` lives there). The dialog tests also need `composer install --working-dir=Build/typo3-javascript`, which puts the JavaScript of the supported TYPO3 versions into `.Build/typo3-javascript/`.
 - E2E needs no DDEV: `Build/Scripts/runTests.sh -s e2e` installs its own TYPO3 in containers.
 
 ## Structure
@@ -122,6 +122,7 @@ composer ci:mutation
 - Located in `Tests/JavaScript/`
 - Test WebAuthn flow stubs, DOM manipulation, error handling
 - Mock `navigator.credentials` and `fetch` globally in setup
+- A test of code that opens a TYPO3 dialog belongs in `Tests/JavaScript/Dialogs/`. It runs once for each TYPO3 version in `Build/typo3-javascript/composer.json`, with TYPO3's own dialog, password dialog and AJAX modules. Do not write a stand-in for a dialog: it accepts an interface that TYPO3 does not have.
 - Config: `vitest.config.js` at project root
 
 ### E2E Tests (Playwright)

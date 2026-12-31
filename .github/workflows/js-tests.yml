@@ -34,6 +34,8 @@ jobs:
     with:
       package-manager: npm
       node-version: '24'
+      # The dialog tests run with the JavaScript of TYPO3 itself.
+      pre-command: composer install --working-dir=Build/typo3-javascript --no-interaction --no-progress
       install-cmd: npm ci --no-audit --no-fund
       # lcov for Codecov, text for the job log; vitest's own defaults write
       # neither format.
