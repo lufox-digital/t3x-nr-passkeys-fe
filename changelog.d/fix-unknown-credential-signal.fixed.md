@@ -1,1 +1,0 @@
-- The login no longer tells the browser that a passkey is unknown only because this extension has never seen it. The browser may delete such a passkey, although it can be valid for the backend or for another application with the same RP ID. Only a passkey that was removed or revoked in this extension is reported.

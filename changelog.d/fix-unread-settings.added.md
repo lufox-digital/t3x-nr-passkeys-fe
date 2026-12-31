@@ -1,1 +1,0 @@
-- The extension configuration of `nr_passkeys_fe` lists all settings that the extension reads: `enableFePasskeys`, `enrollmentBannerEnabled`, `postLoginEnrollmentEnabled`, `maxPasskeysPerUser` and `recoveryCodesEnabled` could be set only in `config/system/settings.php`. The defaults are the values that applied before, and stored values stay valid.
