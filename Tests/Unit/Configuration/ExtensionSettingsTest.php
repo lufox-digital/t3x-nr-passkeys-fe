@@ -22,8 +22,10 @@ use ReflectionParameter;
 use SplFileInfo;
 
 use function array_combine;
+use function array_diff;
 use function array_keys;
 use function array_map;
+use function array_values;
 use function file_get_contents;
 use function preg_match;
 use function preg_match_all;
@@ -50,6 +52,16 @@ final class ExtensionSettingsTest extends TestCase
         'lockoutThreshold',
         'rateLimitMaxAttempts',
         'rateLimitWindowSeconds',
+    ];
+
+    /**
+     * Arguments of the constructor that have no effect. They are neither in
+     * the template nor in the manual, and nothing in Classes/ reads them.
+     */
+    private const DEPRECATED_SETTINGS = [
+        'defaultEnforcementLevel',
+        'recoveryCodeCount',
+        'magicLinkEnabled',
     ];
 
     /**
@@ -101,10 +113,12 @@ final class ExtensionSettingsTest extends TestCase
      */
     private static function settingNames(): array
     {
-        return array_map(
+        $names = array_map(
             static fn (ReflectionParameter $parameter): string => $parameter->getName(),
             (new ReflectionMethod(FrontendConfiguration::class, '__construct'))->getParameters(),
         );
+
+        return array_values(array_diff($names, self::DEPRECATED_SETTINGS));
     }
 
     /**

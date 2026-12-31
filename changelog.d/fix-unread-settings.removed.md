@@ -1,1 +1,0 @@
-- The settings `recoveryCodeCount`, `defaultEnforcementLevel` and `magicLinkEnabled`, which nothing read, and their methods in `FrontendConfiguration`. A recovery set has 10 codes as before, and the enforcement level is set per site and per group.

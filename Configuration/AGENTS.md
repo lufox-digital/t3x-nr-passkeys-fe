@@ -100,7 +100,7 @@ top level and without the `settings:` line.
 The settings are read through `SiteConfigurationService`; `PreserveRecoveryMethods`
 keeps an `enabledRecoveryMethods` list that the site sets, also an empty one.
 `FrontendConfiguration` holds the extension settings of
-`ext_conf_template.txt`.
+`ext_conf_template.txt`, and three deprecated ones that have no effect.
 
 ## Security
 
