@@ -592,16 +592,15 @@ class PasskeyFeAdmin {
    * @returns {Promise<boolean>}
    */
   confirm(title, message) {
+    const dialog = Modal.confirm(title, message);
+
     return new Promise((resolve) => {
-      Modal.confirm(title, message)
-        .on('confirm.button.ok', () => {
-          Modal.currentModal.trigger('modal-dismiss');
-          resolve(true);
-        })
-        .on('confirm.button.cancel', () => {
-          Modal.currentModal.trigger('modal-dismiss');
-          resolve(false);
-        });
+      dialog.addEventListener('confirm.button.ok', () => {
+        resolve(true);
+        dialog.hideModal();
+      });
+      dialog.addEventListener('confirm.button.cancel', () => dialog.hideModal());
+      dialog.addEventListener('typo3-modal-hidden', () => resolve(false));
     });
   }
 }

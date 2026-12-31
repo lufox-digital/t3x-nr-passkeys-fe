@@ -50,31 +50,24 @@ vi.mock('@typo3/backend/notification.js', () => ({
     },
 }));
 
-const dialog = { handlers: {}, dismissed: 0 };
-vi.mock('@typo3/backend/modal.js', () => {
-    const chain = {
-        on(name, handler) {
-            dialog.handlers[name] = handler;
-            return chain;
+/**
+ * Modal.confirm() returns the dialog element. Its buttons dispatch bubbling
+ * events, and the dialog stays open until hideModal() is called.
+ */
+const dialog = {};
+vi.mock('@typo3/backend/modal.js', () => ({
+    default: {
+        confirm: (title, message) => {
+            const element = document.createElement('typo3-backend-modal');
+            element.hideModal = () => {
+                dialog.closed++;
+                element.dispatchEvent(new CustomEvent('typo3-modal-hidden'));
+            };
+            Object.assign(dialog, { title, message, element });
+            return element;
         },
-    };
-    return {
-        default: {
-            confirm: (title, message) => {
-                dialog.title = title;
-                dialog.message = message;
-                return chain;
-            },
-            currentModal: {
-                trigger: (name) => {
-                    if (name === 'modal-dismiss') {
-                        dialog.dismissed++;
-                    }
-                },
-            },
-        },
-    };
-});
+    },
+}));
 
 const ROUTES = {
     nr_passkeys_fe_admin_list: '/typo3/ajax/nr-passkeys-fe/admin/list?token=l',
@@ -125,8 +118,7 @@ function refused(message) {
 beforeEach(() => {
     requests.length = 0;
     notifications.length = 0;
-    dialog.handlers = {};
-    dialog.dismissed = 0;
+    dialog.closed = 0;
     admin.currentFeUserUid = 42;
 });
 
@@ -141,12 +133,19 @@ describe('confirm', () => {
         ['confirm.button.cancel', false],
     ])('resolves the choice of %s and closes the dialog', async (button, expected) => {
         const choice = admin.confirm('Revoke passkey', 'Sure?');
-        dialog.handlers[button]();
+        dialog.element.dispatchEvent(new CustomEvent(button));
 
         await expect(choice).resolves.toBe(expected);
         expect(dialog.title).toBe('Revoke passkey');
         expect(dialog.message).toBe('Sure?');
-        expect(dialog.dismissed).toBe(1);
+        expect(dialog.closed).toBe(1);
+    });
+
+    it('takes a dialog closed without a choice as no', async () => {
+        const choice = admin.confirm('Revoke passkey', 'Sure?');
+        dialog.element.hideModal();
+
+        await expect(choice).resolves.toBe(false);
     });
 });
 

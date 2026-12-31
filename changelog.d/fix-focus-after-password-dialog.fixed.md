@@ -1,0 +1,1 @@
+- The backend module revokes a passkey, revokes all passkeys of a user and resets the grace period of a user again. The confirmation dialog of these three actions did not react to its buttons, so nothing was sent.
