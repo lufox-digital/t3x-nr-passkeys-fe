@@ -48,12 +48,17 @@
         <f:if condition="{groups}">
             <f:then>
                 <h2><f:translate key="dashboard.groups.title" extensionName="NrPasskeysFe" /></h2>
+                <p class="text-variant" id="passkey-fe-grace-description">
+                    <f:translate key="dashboard.groups.gracePeriod.description" extensionName="NrPasskeysFe" arguments="{0: graceDaysMin, 1: graceDaysMax}" />
+                </p>
                 <div class="table-fit mb-4">
                     <table class="table table-striped table-hover" id="passkey-fe-groups-table">
                         <thead>
                             <tr>
                                 <th scope="col"><f:translate key="dashboard.groups.group" extensionName="NrPasskeysFe" /></th>
                                 <th scope="col"><f:translate key="dashboard.groups.enforcement" extensionName="NrPasskeysFe" /></th>
+                                <th scope="col" id="passkey-fe-grace-label"><f:translate key="dashboard.groups.gracePeriod" extensionName="NrPasskeysFe" /></th>
+                                <th scope="col" class="col-control"><span class="visually-hidden"><f:translate key="dashboard.lookup.column.actions" extensionName="NrPasskeysFe" /></span></th>
                                 <th scope="col"><f:translate key="dashboard.groups.users" extensionName="NrPasskeysFe" /></th>
                                 <th scope="col"><f:translate key="dashboard.groups.withPasskeys" extensionName="NrPasskeysFe" /></th>
                                 <th scope="col"><f:translate key="dashboard.groups.adoption" extensionName="NrPasskeysFe" /></th>
@@ -62,11 +67,12 @@
                         <tbody>
                             <f:for each="{groups}" as="group">
                                 <tr>
-                                    <td>{group.title -> f:format.htmlspecialchars()}</td>
+                                    <td class="passkey-fe-group-name" id="passkey-fe-group-{group.uid}">{group.title -> f:format.htmlspecialchars()}</td>
                                     <td>
                                         <select class="form-select form-select-sm passkey-fe-enforcement-select"
                                                 aria-label="{f:translate(key: 'dashboard.groups.enforcement', extensionName: 'NrPasskeysFe')}: {group.title}"
-                                                data-group-uid="{group.uid}"
+                                                name="enforcement"
+                                                form="passkey-fe-enforcement-{group.uid}"
                                                 data-original-value="{group.enforcement}">
                                             <f:for each="{enforcementLevels}" as="label" key="value">
                                                 <f:if condition="{value} == {group.enforcement}">
@@ -75,6 +81,36 @@
                                                 </f:if>
                                             </f:for>
                                         </select>
+                                    </td>
+                                    <td>
+                                        <input class="form-control form-control-sm passkey-fe-grace-days"
+                                               type="number"
+                                               name="gracePeriodDays"
+                                               form="passkey-fe-enforcement-{group.uid}"
+                                               min="{graceDaysMin}"
+                                               max="{graceDaysMax}"
+                                               step="1"
+                                               required="required"
+                                               value="{group.gracePeriodDays}"
+                                               aria-labelledby="passkey-fe-grace-label passkey-fe-group-{group.uid}"
+                                               aria-describedby="passkey-fe-grace-description passkey-fe-enforcement-status-{group.uid}"
+                                               data-original-value="{group.gracePeriodDays}"
+                                               data-proposal="{graceDaysProposal}"
+                                               {f:if(condition: '{group.enforcement} != \'required\'', then: 'disabled')} />
+                                        <div class="form-text passkey-fe-enforcement-status" id="passkey-fe-enforcement-status-{group.uid}" role="status"></div>
+                                    </td>
+                                    <td class="col-control">
+                                        <form class="passkey-fe-enforcement-form"
+                                              id="passkey-fe-enforcement-{group.uid}"
+                                              autocomplete="off"
+                                              data-group-uid="{group.uid}">
+                                            <button type="submit"
+                                                    class="btn btn-default btn-sm"
+                                                    aria-label="{f:translate(key: 'dashboard.groups.save', extensionName: 'NrPasskeysFe')}: {group.title}">
+                                                <core:icon identifier="actions-document-save" size="small" />
+                                                <f:translate key="dashboard.groups.save" extensionName="NrPasskeysFe" />
+                                            </button>
+                                        </form>
                                     </td>
                                     <td>{group.totalUsers}</td>
                                     <td>{group.usersWithPasskeys}</td>

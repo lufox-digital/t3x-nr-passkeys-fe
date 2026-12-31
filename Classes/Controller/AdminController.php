@@ -39,8 +39,8 @@ use function trim;
  *
  * Provides AJAX endpoints for listing, revoking, and unlocking
  * frontend user passkeys, for setting a frontend user group's enforcement
- * level, and for resetting a user's grace period. All endpoints require a
- * backend admin session.
+ * level and grace period, and for resetting a user's grace period. All
+ * endpoints require a backend admin session.
  */
 final readonly class AdminController
 {
@@ -249,10 +249,11 @@ final readonly class AdminController
     }
 
     /**
-     * Set the passkey enforcement level of a frontend user group.
+     * Set the passkey enforcement level of a frontend user group, and the days
+     * of its grace period when the request carries them.
      *
      * POST /nr-passkeys-fe/admin/update-enforcement
-     * Body: { "groupUid": 3, "enforcement": "required" }
+     * Body: { "groupUid": 3, "enforcement": "required", "gracePeriodDays": 14 }
      *
      * The route token that TYPO3 adds to every backend AJAX URL is the CSRF
      * protection; the request never reaches this action without it.
@@ -264,15 +265,12 @@ final readonly class AdminController
             return new JsonResponse(['error' => 'Unauthorized'], 403);
         }
 
-        $body        = $this->getJsonBody($request);
-        $rawGroupUid = $body['groupUid'] ?? null;
-        // Only a plain integer: is_numeric() would let "1.5", "1e2" and " 1"
-        // through as group 1, 100 and 1, and canBeInterpretedAsInteger()
-        // accepts the JSON values true and 1.0 as 1.
-        $groupUid = !is_bool($rawGroupUid) && !is_float($rawGroupUid)
-            && MathUtility::canBeInterpretedAsInteger($rawGroupUid) ? (int) $rawGroupUid : 0;
-        $rawLevel = $body['enforcement'] ?? null;
-        $level    = is_string($rawLevel) ? $rawLevel : '';
+        $body         = $this->getJsonBody($request);
+        $groupUid     = $this->plainInteger($body['groupUid'] ?? null) ?? 0;
+        $rawLevel     = $body['enforcement'] ?? null;
+        $level        = is_string($rawLevel) ? $rawLevel : '';
+        $rawGraceDays = $body['gracePeriodDays'] ?? null;
+        $graceDays    = $this->plainInteger($rawGraceDays);
 
         if ($groupUid <= 0) {
             return new JsonResponse(['error' => 'Missing required fields'], 400);
@@ -280,6 +278,10 @@ final readonly class AdminController
 
         if (!FrontendGroupEnforcementService::isValidLevel($level)) {
             return new JsonResponse(['error' => 'Invalid enforcement level'], 400);
+        }
+
+        if ($rawGraceDays !== null && ($graceDays === null || !FrontendGroupEnforcementService::isValidGraceDays($graceDays))) {
+            return new JsonResponse(['error' => 'Invalid grace period'], 400);
         }
 
         if (!$this->groupEnforcementService->groupExists($groupUid)) {
@@ -301,25 +303,37 @@ final readonly class AdminController
         }
 
         try {
-            $stored = $this->groupEnforcementService->setLevel($groupUid, $level);
+            $stored = $this->groupEnforcementService->setLevel($groupUid, $level, $graceDays);
         } catch (RuntimeException $exception) {
             $this->logger->error('Updating the FE group enforcement failed', [
                 'admin_uid'    => $adminUid,
                 'fe_group_uid' => $groupUid,
                 'enforcement'  => $level,
+                'grace_days'   => $graceDays,
                 'reason'       => $exception->getMessage(),
             ]);
 
-            return new JsonResponse(['error' => 'The enforcement level could not be saved'], 500);
+            return new JsonResponse(['error' => 'The enforcement settings could not be saved'], 500);
         }
 
         $this->logger->info('Admin changed FE group enforcement', [
             'admin_uid'    => $adminUid,
             'fe_group_uid' => $groupUid,
             'enforcement'  => $stored,
+            'grace_days'   => $graceDays,
         ]);
 
         return new JsonResponse(['status' => 'ok', 'groupUid' => $groupUid, 'enforcement' => $stored]);
+    }
+
+    /**
+     * Only a plain integer: is_numeric() would let "1.5", "1e2" and " 1"
+     * through as 1, 100 and 1, and canBeInterpretedAsInteger() accepts the
+     * JSON values true and 1.0 as 1.
+     */
+    private function plainInteger(mixed $value): ?int
+    {
+        return !is_bool($value) && !is_float($value) && MathUtility::canBeInterpretedAsInteger($value) ? (int) $value : null;
     }
 
     private function translate(string $key, string $fallback): string

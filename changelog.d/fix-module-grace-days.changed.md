@@ -1,0 +1,1 @@
+- The backend module saves the enforcement level of a frontend user group when the administrator clicks Save in the row of the group, together with the days of the grace period, and no longer as soon as another level is chosen.

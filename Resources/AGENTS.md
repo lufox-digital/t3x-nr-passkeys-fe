@@ -17,7 +17,7 @@ dependencies and are loaded via TYPO3's ES module import map.
 ## Setup
 
 - No build step: JS ships as-is (no bundler, no transpiler).
-- For JS tests: `npm install` at the repo root (Vitest is a dev dependency).
+- For JS tests: `npm install` at the repo root (Vitest is a dev dependency) and `composer install --working-dir=Build/typo3-javascript`.
 
 ## Tests
 
@@ -61,6 +61,7 @@ Resources/
       PasskeyLogin.js          -> Login form passkey flow (WebAuthn)
       PasskeyManagement.js     -> Self-service management panel
       PasskeyRecovery.js       -> Recovery code login form
+      ReturnFocus.js           -> Keyboard focus after a backend dialog
       PasskeyRecoveryCodes.js  -> Recovery code generation display
       PasskeyUtils.js          -> Shared utilities (base64url, DOM helpers, buildEidUrl)
 ```

@@ -303,7 +303,7 @@ every action answers ``403`` unless the backend user is an administrator.
         - ``feUserUid``, ``username``
     *   - ``nr_passkeys_fe_admin_update_enforcement``
         - POST
-        - ``groupUid``, ``enforcement``
+        - ``groupUid``, ``enforcement``, ``gracePeriodDays`` (optional)
     *   - ``nr_passkeys_fe_admin_reset_grace_period``
         - POST
         - ``feUserUid``
@@ -312,9 +312,12 @@ every action answers ``403`` unless the backend user is an administrator.
 ``required`` and ``enforced``, answers ``400`` for any other value or a
 group uid that is not a plain positive integer, ``404`` for an unknown or
 deleted group, and ``409`` while the administrator works in a workspace
-without live editing (``fe_groups`` is not versioned). It writes
-``fe_groups.passkey_enforcement`` through DataHandler, so the change appears
-in the record history and the system log.
+without live editing (``fe_groups`` is not versioned). ``gracePeriodDays`` is
+a whole number from 0 to 365; any other value is answered with ``400``, and
+without the parameter the stored days stay. The action writes
+``fe_groups.passkey_enforcement`` and ``fe_groups.passkey_grace_period_days``
+through DataHandler, so the change appears in the record history and the system
+log.
 
 ``nr_passkeys_fe_admin_reset_grace_period`` sets
 ``fe_users.passkey_grace_period_start`` of the user to ``0``, so the next

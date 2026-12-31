@@ -417,6 +417,18 @@
                 <source>Enforcement</source>
                 <target>Durchsetzung</target>
             </trans-unit>
+            <trans-unit id="dashboard.groups.gracePeriod" resname="dashboard.groups.gracePeriod">
+                <source>Grace period (days)</source>
+                <target>Übergangsfrist (Tage)</target>
+            </trans-unit>
+            <trans-unit id="dashboard.groups.gracePeriod.description" resname="dashboard.groups.gracePeriod.description">
+                <source>The grace period applies only to the level Required: %1$d to %2$d days, and 0 means no grace period. A change takes effect when you save the group.</source>
+                <target>Die Übergangsfrist gilt nur für die Stufe Erforderlich: %1$d bis %2$d Tage, und 0 bedeutet keine Übergangsfrist. Eine Änderung gilt erst, wenn Sie die Gruppe speichern.</target>
+            </trans-unit>
+            <trans-unit id="dashboard.groups.save" resname="dashboard.groups.save">
+                <source>Save</source>
+                <target>Speichern</target>
+            </trans-unit>
             <trans-unit id="dashboard.groups.users" resname="dashboard.groups.users">
                 <source>Total Users</source>
                 <target>Benutzer gesamt</target>
@@ -616,8 +628,8 @@
                 <target>Schritt 3 — Gruppen auf Empfehlen setzen</target>
             </trans-unit>
             <trans-unit id="help.rollout.step.3.description" resname="help.rollout.step.3.description">
-                <source>On the Dashboard tab, change a frontend user group's enforcement level to Encourage. Users in that group will see a non-blocking banner on the site prompting them to register a passkey.</source>
-                <target>Ändern Sie auf dem Dashboard-Tab die Durchsetzungsstufe einer Frontend-Benutzergruppe auf Empfehlen. Benutzer in dieser Gruppe sehen ein nicht-blockierendes Banner auf der Website, das sie auffordert, einen Passkey zu registrieren.</target>
+                <source>On the Dashboard tab, change a frontend user group's enforcement level to Encourage and save the group. Users in that group will see a non-blocking banner on the site prompting them to register a passkey.</source>
+                <target>Ändern Sie auf dem Dashboard-Tab die Durchsetzungsstufe einer Frontend-Benutzergruppe auf Empfehlen und speichern Sie die Gruppe. Benutzer in dieser Gruppe sehen ein nicht-blockierendes Banner auf der Website, das sie auffordert, einen Passkey zu registrieren.</target>
             </trans-unit>
             <trans-unit id="help.rollout.step.3.tip" resname="help.rollout.step.3.tip">
                 <source>Start with a pilot group to validate the workflow before widening the rollout to all frontend users.</source>
@@ -632,8 +644,8 @@
                 <target>Schritt 4 — Gruppen auf Erforderlich setzen</target>
             </trans-unit>
             <trans-unit id="help.rollout.step.4.description" resname="help.rollout.step.4.description">
-                <source>When you are confident the process works, change the group to Required. Users who have not yet registered a passkey will be directed to the enrollment page after password login. A configurable grace period gives them time to register before the requirement becomes strict.</source>
-                <target>Wenn Sie sicher sind, dass der Prozess funktioniert, ändern Sie die Gruppe auf Erforderlich. Benutzer, die noch keinen Passkey registriert haben, werden nach der Passwort-Anmeldung zur Registrierungsseite weitergeleitet. Eine konfigurierbare Übergangsfrist gibt ihnen Zeit, sich zu registrieren, bevor die Anforderung verbindlich wird.</target>
+                <source>When you are confident the process works, change the group to Required, check the days of the grace period and save the group. Users who have not yet registered a passkey will be directed to the enrollment page after password login. The grace period gives them time to register before the requirement becomes strict; with 0 days there is none.</source>
+                <target>Wenn Sie sicher sind, dass der Prozess funktioniert, ändern Sie die Gruppe auf Erforderlich, prüfen Sie die Tage der Übergangsfrist und speichern Sie die Gruppe. Benutzer, die noch keinen Passkey registriert haben, werden nach der Passwort-Anmeldung zur Registrierungsseite weitergeleitet. Die Übergangsfrist gibt ihnen Zeit, sich zu registrieren, bevor die Anforderung verbindlich wird; mit 0 Tagen gibt es keine.</target>
             </trans-unit>
             <trans-unit id="help.rollout.step.5.title" resname="help.rollout.step.5.title">
                 <source>Step 5 — After the grace period expires</source>
@@ -814,6 +826,14 @@
             <trans-unit id="js.enforcement.setTo" resname="js.enforcement.setTo">
                 <source>Group enforcement set to "%s".</source>
                 <target>Gruppen-Durchsetzung auf "%s" gesetzt.</target>
+            </trans-unit>
+            <trans-unit id="js.enforcement.unsaved" resname="js.enforcement.unsaved">
+                <source>Not saved yet.</source>
+                <target>Noch nicht gespeichert.</target>
+            </trans-unit>
+            <trans-unit id="js.enforcement.proposal" resname="js.enforcement.proposal">
+                <source>Not saved yet. %d days are proposed because this group has no grace period. Enter 0 for no grace period.</source>
+                <target>Noch nicht gespeichert. %d Tage sind vorgeschlagen, weil diese Gruppe keine Übergangsfrist hat. Geben Sie 0 ein, wenn keine Übergangsfrist gelten soll.</target>
             </trans-unit>
             <trans-unit id="js.enforcement.failed" resname="js.enforcement.failed">
                 <source>Update failed</source>

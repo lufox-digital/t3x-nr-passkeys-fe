@@ -54,7 +54,7 @@ ceremonies, challenge service, rate limiter). See ADR-001. Version: see `ext_emc
 | Fuzz tests | `composer ci:test:php:fuzz` | 5s |
 | Functional tests | `composer ci:test:php:functional` | 30s |
 | Unit + functional | `composer ci:test:php:all` | 35s |
-| JS tests | `npm run test:js` | 2s |
+| JS tests | `npm run test:js` (before the first run and after each change of `Build/typo3-javascript/composer.json`: `composer install --working-dir=Build/typo3-javascript`) | 20s |
 | E2E tests | `Build/Scripts/runTests.sh -s e2e` | 3m |
 | Mutation testing | `composer ci:mutation` | 7m |
 | Local CI (no DB) | `make ci` | 25s |

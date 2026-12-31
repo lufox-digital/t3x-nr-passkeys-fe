@@ -102,6 +102,30 @@ final class AdminModuleControllerTest extends TestCase
     }
 
     #[Test]
+    public function dashboardActionHandsTheTemplateTheGraceDaysOfEachGroup(): void
+    {
+        $moduleTemplate = $this->buildModuleTemplateStub();
+        $assigned       = [];
+        $moduleTemplate->method('assignMultiple')->willReturnCallback(static function (array $values) use (&$assigned, $moduleTemplate): ModuleTemplate {
+            $assigned = $values;
+
+            return $moduleTemplate;
+        });
+        $this->moduleTemplateFactory->method('create')->willReturn($moduleTemplate);
+        $this->adoptionStatsService->method('getStats')->willReturn(new FrontendAdoptionStats(
+            totalUsers: 1,
+            usersWithPasskeys: 0,
+            adoptionPercentage: 0.0,
+            perGroupStats: [3 => ['groupName' => 'Members', 'userCount' => 1, 'withPasskeys' => 0, 'enforcement' => 'required', 'gracePeriodDays' => 21]],
+        ));
+
+        $this->subject->dashboardAction(new ServerRequest('https://example.com/typo3/module', 'GET'));
+
+        self::assertSame(21, $assigned['groups'][0]['gracePeriodDays']);
+        self::assertSame([0, 365, 14], [$assigned['graceDaysMin'], $assigned['graceDaysMax'], $assigned['graceDaysProposal']]);
+    }
+
+    #[Test]
     public function helpActionReturnsResponse(): void
     {
         $moduleTemplate = $this->buildModuleTemplateStub();

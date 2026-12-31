@@ -107,8 +107,8 @@ final class FrontendAdoptionStatsServiceTest extends TestCase
             totalFeUsers: 100,
             usersWithPasskeys: 30,
             groups: [
-                ['uid' => 1, 'title' => 'Editors', 'passkey_enforcement' => 'required'],
-                ['uid' => 2, 'title' => 'Readers', 'passkey_enforcement' => 'off'],
+                ['uid' => 1, 'title' => 'Editors', 'passkey_enforcement' => 'required', 'passkey_grace_period_days' => 21],
+                ['uid' => 2, 'title' => 'Readers', 'passkey_enforcement' => 'off', 'passkey_grace_period_days' => 0],
                 ['uid' => 3, 'title' => 'Guests', 'passkey_enforcement' => ''],
             ],
             usersPerGroup: [1 => 40, 2 => 60],
@@ -124,11 +124,13 @@ final class FrontendAdoptionStatsServiceTest extends TestCase
         self::assertSame(40, $stats->perGroupStats['1']['userCount']);
         self::assertSame(20, $stats->perGroupStats['1']['withPasskeys']);
         self::assertSame('required', $stats->perGroupStats['1']['enforcement']);
+        self::assertSame(21, $stats->perGroupStats['1']['gracePeriodDays']);
 
         self::assertSame('Readers', $stats->perGroupStats['2']['groupName']);
         self::assertSame(60, $stats->perGroupStats['2']['userCount']);
         self::assertSame(10, $stats->perGroupStats['2']['withPasskeys']);
         self::assertSame('off', $stats->perGroupStats['2']['enforcement']);
+        self::assertSame(0, $stats->perGroupStats['2']['gracePeriodDays']);
 
         // The dashboard lists and filters a group without a stored level as "off".
         self::assertSame('off', $stats->perGroupStats['3']['enforcement']);

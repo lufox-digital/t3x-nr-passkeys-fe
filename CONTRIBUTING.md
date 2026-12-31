@@ -8,7 +8,7 @@ Contributions are welcome via GitHub Issues and Pull Requests.
 - **Pull requests**: Fork the repository, create a feature branch, and open a PR against `main`
 - Follow the [conventional commits](https://www.conventionalcommits.org/) format for commit messages
 - All PHP code must pass `composer ci:test:php:phpstan` (PHPStan level 10), `composer ci:test:php:cgl` (PHP-CS-Fixer) and `composer ci:test:php:unit`
-- JavaScript changes must pass `npx vitest run`
+- JavaScript changes must pass `npx vitest run` (before the first run and after each change of `Build/typo3-javascript/composer.json`: `composer install --working-dir=Build/typo3-javascript`)
 - Add a changelog fragment for a change a user or integrator can notice (see [`changelog.d/README.md`](changelog.d/README.md))
 - Please sign your commits (`git commit -S --signoff`)
 

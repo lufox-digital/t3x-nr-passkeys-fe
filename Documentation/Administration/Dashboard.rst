@@ -29,8 +29,10 @@ Per-group breakdown
 
 For each frontend user group with enforcement configured:
 
-- Group name and enforcement level; changing the level in the select
-  saves it immediately and confirms with a notification
+- Group name, enforcement level and grace period in days. The days can be
+  changed for the level ``required`` only (see :ref:`enforcement`). The
+  button at the end of the row saves level and days and confirms with a
+  notification.
 - Number of users in the group with / without passkeys
 - Users in grace period
 

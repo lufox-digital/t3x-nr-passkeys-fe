@@ -125,7 +125,7 @@ All frontend JavaScript modules share a common utility module,
 ``f:asset.script`` in Fluid templates. If you override templates, ensure
 ``PasskeyUtils.js`` is still included before other passkey scripts.
 
-The eight JavaScript modules are:
+The nine JavaScript modules are:
 
 - ``PasskeyLogin.js`` -- Login form and WebAuthn assertion flow
 - ``PasskeyEnrollment.js`` -- Enrollment ceremony
@@ -134,4 +134,6 @@ The eight JavaScript modules are:
 - ``PasskeyRecoveryCodes.js`` -- Recovery code generation UI
 - ``PasskeyBanner.js`` -- Encourage-level dismissible banner
 - ``PasskeyFeAdmin.js`` -- Backend admin module
+- ``ReturnFocus.js`` -- Keyboard focus after the dialogs of the backend
+  module
 - ``PasskeyUtils.js`` -- Shared utilities (described above)

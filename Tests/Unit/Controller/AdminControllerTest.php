@@ -567,6 +567,51 @@ final class AdminControllerTest extends TestCase
     }
 
     #[Test]
+    public function updateEnforcementActionStoresTheGraceDaysWithTheLevel(): void
+    {
+        $this->setAdminBackendUser();
+        $service = $this->createMock(FrontendGroupEnforcementService::class);
+        $service->method('groupExists')->willReturn(true);
+        $service->expects(self::once())->method('setLevel')->with(3, 'required', self::identicalTo(0))->willReturn('required');
+
+        $response = $this->createSubjectWith(groupEnforcementService: $service)
+            ->updateEnforcementAction($this->enforcementRequest(['groupUid' => '3', 'enforcement' => 'required', 'gracePeriodDays' => '0']));
+
+        self::assertSame(200, $response->getStatusCode());
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function invalidGraceDaysProvider(): iterable
+    {
+        yield 'below the range' => ['-1'];
+        yield 'above the range' => ['366'];
+        yield 'decimal' => ['1.5'];
+        yield 'exponent' => ['1e2'];
+        yield 'empty' => [''];
+        yield 'word' => ['abc'];
+        yield 'array' => [['14']];
+        yield 'JSON true' => [true];
+        yield 'JSON float' => [14.0];
+    }
+
+    #[Test]
+    #[DataProvider('invalidGraceDaysProvider')]
+    public function updateEnforcementActionRejectsInvalidGraceDaysAndWritesNothing(mixed $days): void
+    {
+        $this->setAdminBackendUser();
+        $service = $this->createMock(FrontendGroupEnforcementService::class);
+        $service->method('groupExists')->willReturn(true);
+        $service->expects(self::never())->method('setLevel');
+
+        $response = $this->createSubjectWith(groupEnforcementService: $service)
+            ->updateEnforcementAction($this->enforcementRequest(['groupUid' => 3, 'enforcement' => 'required', 'gracePeriodDays' => $days]));
+
+        self::assertSame(400, $response->getStatusCode());
+    }
+
+    #[Test]
     public function updateEnforcementActionReports500WhenTheWriteFails(): void
     {
         $this->setAdminBackendUser();

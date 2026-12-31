@@ -5,6 +5,7 @@
 
 /**
  * Stand-in for TYPO3's @typo3/backend/modal.js (see vitest.config.js).
- * Tests that open a modal replace it with vi.mock().
+ * Only for tests that open no dialog. A test that opens one belongs in
+ * Tests/JavaScript/Dialogs/.
  */
 export default {};

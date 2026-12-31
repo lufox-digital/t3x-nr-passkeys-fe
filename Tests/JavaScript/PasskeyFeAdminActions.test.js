@@ -6,9 +6,9 @@
 /**
  * Tests for the credential actions of the backend module in the SHIPPED
  * PasskeyFeAdmin.js: revoking one passkey, revoking all of a user's
- * passkeys, resetting a user's login lock, the confirmation dialog they
- * share, and how a failed request is reported. The TYPO3 AJAX, modal and
- * notification modules are replaced by recording doubles.
+ * passkeys, resetting a user's login lock, and how a failed request is
+ * reported. The TYPO3 AJAX and notification modules are replaced by recording
+ * doubles. Dialogs/PasskeyFeAdmin.test.js tests the dialogs.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 
@@ -49,32 +49,6 @@ vi.mock('@typo3/backend/notification.js', () => ({
         warning: (title, message) => notifications.push({ type: 'warning', title, message }),
     },
 }));
-
-const dialog = { handlers: {}, dismissed: 0 };
-vi.mock('@typo3/backend/modal.js', () => {
-    const chain = {
-        on(name, handler) {
-            dialog.handlers[name] = handler;
-            return chain;
-        },
-    };
-    return {
-        default: {
-            confirm: (title, message) => {
-                dialog.title = title;
-                dialog.message = message;
-                return chain;
-            },
-            currentModal: {
-                trigger: (name) => {
-                    if (name === 'modal-dismiss') {
-                        dialog.dismissed++;
-                    }
-                },
-            },
-        },
-    };
-});
 
 const ROUTES = {
     nr_passkeys_fe_admin_list: '/typo3/ajax/nr-passkeys-fe/admin/list?token=l',
@@ -125,29 +99,12 @@ function refused(message) {
 beforeEach(() => {
     requests.length = 0;
     notifications.length = 0;
-    dialog.handlers = {};
-    dialog.dismissed = 0;
     admin.currentFeUserUid = 42;
 });
 
 afterEach(() => {
     vi.restoreAllMocks();
     document.body.replaceChildren();
-});
-
-describe('confirm', () => {
-    it.each([
-        ['confirm.button.ok', true],
-        ['confirm.button.cancel', false],
-    ])('resolves the choice of %s and closes the dialog', async (button, expected) => {
-        const choice = admin.confirm('Revoke passkey', 'Sure?');
-        dialog.handlers[button]();
-
-        await expect(choice).resolves.toBe(expected);
-        expect(dialog.title).toBe('Revoke passkey');
-        expect(dialog.message).toBe('Sure?');
-        expect(dialog.dismissed).toBe(1);
-    });
 });
 
 describe('handleRevokeSingle', () => {

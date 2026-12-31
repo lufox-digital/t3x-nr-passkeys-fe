@@ -1,0 +1,65 @@
+{
+    "name": "lufox-digital/typo3-javascript",
+    "description": "The JavaScript of the supported TYPO3 versions, for the tests in Tests/JavaScript/Dialogs",
+    "license": "GPL-2.0-or-later",
+    "type": "project",
+    "repositories": [
+        {
+            "type": "package",
+            "package": {
+                "name": "typo3-javascript/13.4-cms-backend",
+                "version": "13.4.20",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://codeload.github.com/TYPO3-CMS/backend/legacy.zip/87625bb2e0c8290c41caa657cb4d09e5e83521d3"
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "typo3-javascript/13.4-cms-core",
+                "version": "13.4.20",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://codeload.github.com/TYPO3-CMS/core/legacy.zip/af1b41f9c9750e844be661a8c39276ea8230a723"
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "typo3-javascript/14.3-cms-backend",
+                "version": "14.3.14",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://codeload.github.com/TYPO3-CMS/backend/legacy.zip/82b456fcb466b068794925c3873bf16f401cc104"
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "typo3-javascript/14.3-cms-core",
+                "version": "14.3.14",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://codeload.github.com/TYPO3-CMS/core/legacy.zip/444b98d4e9cdc1c4cfa02c094065f4b730e46cdb"
+                }
+            }
+        },
+        {
+            "packagist.org": false
+        }
+    ],
+    "require": {
+        "typo3-javascript/13.4-cms-backend": "13.4.20",
+        "typo3-javascript/13.4-cms-core": "13.4.20",
+        "typo3-javascript/14.3-cms-backend": "14.3.14",
+        "typo3-javascript/14.3-cms-core": "14.3.14"
+    },
+    "config": {
+        "vendor-dir": "../../.Build/typo3-javascript",
+        "lock": false
+    }
+}

@@ -417,6 +417,18 @@
                 <source>Enforcement</source>
                 <target>Application</target>
             </trans-unit>
+            <trans-unit id="dashboard.groups.gracePeriod" resname="dashboard.groups.gracePeriod">
+                <source>Grace period (days)</source>
+                <target>Délai de grâce (jours)</target>
+            </trans-unit>
+            <trans-unit id="dashboard.groups.gracePeriod.description" resname="dashboard.groups.gracePeriod.description">
+                <source>The grace period applies only to the level Required: %1$d to %2$d days, and 0 means no grace period. A change takes effect when you save the group.</source>
+                <target>Le délai de grâce ne s'applique qu'au niveau Requis : de %1$d à %2$d jours, et 0 signifie aucun délai de grâce. Une modification prend effet lorsque vous enregistrez le groupe.</target>
+            </trans-unit>
+            <trans-unit id="dashboard.groups.save" resname="dashboard.groups.save">
+                <source>Save</source>
+                <target>Enregistrer</target>
+            </trans-unit>
             <trans-unit id="dashboard.groups.users" resname="dashboard.groups.users">
                 <source>Total Users</source>
                 <target>Utilisateurs total</target>
@@ -616,8 +628,8 @@
                 <target>Étape 3 — Définir les groupes sur Encourager</target>
             </trans-unit>
             <trans-unit id="help.rollout.step.3.description" resname="help.rollout.step.3.description">
-                <source>On the Dashboard tab, change a frontend user group's enforcement level to Encourage. Users in that group will see a non-blocking banner on the site prompting them to register a passkey.</source>
-                <target>Dans l'onglet Tableau de bord, changez le niveau d'application d'un groupe d'utilisateurs frontend sur Encourager. Les utilisateurs de ce groupe verront une bannière non bloquante les invitant à enregistrer un passkey.</target>
+                <source>On the Dashboard tab, change a frontend user group's enforcement level to Encourage and save the group. Users in that group will see a non-blocking banner on the site prompting them to register a passkey.</source>
+                <target>Dans l'onglet Tableau de bord, changez le niveau d'application d'un groupe d'utilisateurs frontend sur Encourager et enregistrez le groupe. Les utilisateurs de ce groupe verront une bannière non bloquante les invitant à enregistrer un passkey.</target>
             </trans-unit>
             <trans-unit id="help.rollout.step.3.tip" resname="help.rollout.step.3.tip">
                 <source>Start with a pilot group to validate the workflow before widening the rollout to all frontend users.</source>
@@ -632,8 +644,8 @@
                 <target>Étape 4 — Définir les groupes sur Requis</target>
             </trans-unit>
             <trans-unit id="help.rollout.step.4.description" resname="help.rollout.step.4.description">
-                <source>When you are confident the process works, change the group to Required. Users who have not yet registered a passkey will be directed to the enrollment page after password login. A configurable grace period gives them time to register before the requirement becomes strict.</source>
-                <target>Lorsque vous êtes sûr que le processus fonctionne, passez le groupe sur Requis. Les utilisateurs n'ayant pas encore enregistré de passkey seront dirigés vers la page d'enregistrement après connexion par mot de passe. Un délai de grâce configurable leur donne le temps de s'enregistrer avant que l'exigence ne devienne stricte.</target>
+                <source>When you are confident the process works, change the group to Required, check the days of the grace period and save the group. Users who have not yet registered a passkey will be directed to the enrollment page after password login. The grace period gives them time to register before the requirement becomes strict; with 0 days there is none.</source>
+                <target>Lorsque vous êtes sûr que le processus fonctionne, passez le groupe sur Requis, vérifiez les jours du délai de grâce et enregistrez le groupe. Les utilisateurs n'ayant pas encore enregistré de passkey seront dirigés vers la page d'enregistrement après connexion par mot de passe. Le délai de grâce leur donne le temps de s'enregistrer avant que l'exigence ne devienne stricte ; avec 0 jour, il n'y en a pas.</target>
             </trans-unit>
             <trans-unit id="help.rollout.step.5.title" resname="help.rollout.step.5.title">
                 <source>Step 5 — After the grace period expires</source>
@@ -814,6 +826,14 @@
             <trans-unit id="js.enforcement.setTo" resname="js.enforcement.setTo">
                 <source>Group enforcement set to "%s".</source>
                 <target>Application du groupe définie sur « %s ».</target>
+            </trans-unit>
+            <trans-unit id="js.enforcement.unsaved" resname="js.enforcement.unsaved">
+                <source>Not saved yet.</source>
+                <target>Pas encore enregistré.</target>
+            </trans-unit>
+            <trans-unit id="js.enforcement.proposal" resname="js.enforcement.proposal">
+                <source>Not saved yet. %d days are proposed because this group has no grace period. Enter 0 for no grace period.</source>
+                <target>Pas encore enregistré. %d jours sont proposés, car ce groupe n'a pas de délai de grâce. Saisissez 0 pour ne pas accorder de délai de grâce.</target>
             </trans-unit>
             <trans-unit id="js.enforcement.failed" resname="js.enforcement.failed">
                 <source>Update failed</source>
