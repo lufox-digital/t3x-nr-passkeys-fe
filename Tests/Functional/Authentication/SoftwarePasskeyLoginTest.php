@@ -22,6 +22,7 @@ use Netresearch\NrPasskeysFe\Tests\AbstractPasskeyFunctionalTestCase;
 use OpenSSLAsymmetricKey;
 use ParagonIE\ConstantTime\Base64UrlSafe;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -125,6 +126,65 @@ final class SoftwarePasskeyLoginTest extends AbstractPasskeyFunctionalTestCase
             ['error' => 'Authentication failed'],
             json_decode((string) $blocked->getBody(), true, flags: JSON_THROW_ON_ERROR),
         );
+    }
+
+    /**
+     * @return iterable<string, array{array<string, int>|null, bool}>
+     */
+    public static function refusedPasskeys(): iterable
+    {
+        yield 'never seen here, so another application with the same RP ID can know it' => [null, false];
+        yield 'of another site of this installation' => [['other_site' => 1], false];
+        yield 'withdrawn by the user or an administrator' => [['revoked_at' => 1700000000], true];
+        yield 'deleted with its record' => [['deleted' => 1], true];
+    }
+
+    /**
+     * The browser may delete a passkey that the answer calls unknown, for the
+     * whole RP ID.
+     *
+     * @param array<string, int>|null $row
+     */
+    #[Test]
+    #[DataProvider('refusedPasskeys')]
+    public function onlyAPasskeyWithdrawnHereIsCalledUnknown(?array $row, bool $unknown): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/fe_users.csv');
+        $this->installLoginPage();
+        [$key, $credential] = $this->registerCredential();
+        $table              = 'tx_nrpasskeysfe_credential';
+        $connection         = $this->getConnectionPool()->getConnectionForTable($table);
+        if ($row === null) {
+            $connection->delete($table, ['uid' => $credential->getUid()]);
+        } else {
+            $connection->update($table, isset($row['other_site']) ? ['site_identifier' => 'other'] : $row, ['uid' => $credential->getUid()]);
+        }
+
+        $answer = $this->verify(new InternalRequest(self::SITE), $key, $credential);
+
+        self::assertSame(401, $answer->getStatusCode());
+        self::assertSame(
+            $unknown ? ['error' => 'Authentication failed', 'reason' => 'unknown_credential'] : ['error' => 'Authentication failed'],
+            json_decode((string) $answer->getBody(), true, flags: JSON_THROW_ON_ERROR),
+        );
+    }
+
+    #[Test]
+    public function aPasskeyOfTheBackendIsNotCalledUnknown(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/fe_users.csv');
+        $this->installLoginPage();
+        $key        = $this->newKey();
+        $credential = new FrontendCredential(feUser: 99, credentialId: random_bytes(32), publicKeyCose: $this->publicKey($key), userHandle: 'backend-user');
+        $this->getConnectionPool()->getConnectionForTable('tx_nrpasskeysbe_credential')->insert(
+            'tx_nrpasskeysbe_credential',
+            ['be_user' => 1, 'credential_id' => $credential->getCredentialId(), 'public_key_cose' => $credential->getPublicKeyCose()],
+        );
+
+        $answer = $this->verify(new InternalRequest(self::SITE), $key, $credential);
+
+        self::assertSame(401, $answer->getStatusCode());
+        self::assertSame(['error' => 'Authentication failed'], json_decode((string) $answer->getBody(), true, flags: JSON_THROW_ON_ERROR));
     }
 
     private function newKey(): OpenSSLAsymmetricKey

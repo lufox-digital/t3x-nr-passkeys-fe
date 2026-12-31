@@ -293,12 +293,12 @@ final readonly class LoginController
             ]);
 
             $payload = ['error' => 'Authentication failed'];
-            // Only the genuine "credential ID not in the store" case is safe to
-            // surface to the client's WebAuthn Signal API (signalUnknownCredential),
-            // so an orphaned passkey can be pruned from the authenticator. Never
-            // expose signature/challenge failures this way — those keep the
-            // generic error to avoid oracles.
-            if ($e->getCode() === FrontendWebAuthnService::CODE_UNKNOWN_CREDENTIAL) {
+            // The browser may remove a passkey that is reported as unknown, for
+            // the whole relying party ID. That ID names a host, which the backend
+            // and other applications share, so an ID this store has never seen
+            // can be a valid passkey of theirs. Only a passkey that was withdrawn
+            // here is reported. Signature and challenge failures never are.
+            if ($this->webAuthnService->isRetiredCredential($assertion)) {
                 $payload['reason'] = 'unknown_credential';
             }
 

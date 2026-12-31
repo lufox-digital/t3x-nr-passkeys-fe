@@ -302,9 +302,10 @@ final class LoginControllerTest extends TestCase
     }
 
     #[Test]
-    public function verifyActionAddsUnknownCredentialReasonWhenCredentialUnknown(): void
+    public function verifyActionAddsUnknownCredentialReasonWhenCredentialWasWithdrawn(): void
     {
         $failures = $this->recordAssertionFailures();
+        $this->webAuthnService->method('isRetiredCredential')->willReturn(true);
         $this->challengeService->method('verifyChallengeToken')->willReturn(str_repeat('a', 32));
         $this->webAuthnService->method('verifyAssertionResponse')
             ->willThrowException(new RuntimeException('Unknown credential', FrontendWebAuthnService::CODE_UNKNOWN_CREDENTIAL));
