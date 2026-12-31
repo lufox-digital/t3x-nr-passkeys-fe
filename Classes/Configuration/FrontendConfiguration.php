@@ -29,10 +29,13 @@ final readonly class FrontendConfiguration
 {
     public function __construct(
         private bool $enableFePasskeys = true,
+        /** @deprecated has no effect, will be removed in 4.0.0 */
         private string $defaultEnforcementLevel = 'off',
         private int $maxPasskeysPerUser = 10,
         private bool $recoveryCodesEnabled = true,
+        /** @deprecated has no effect, will be removed in 4.0.0 */
         private int $recoveryCodeCount = 10,
+        /** @deprecated has no effect, will be removed in 4.0.0 */
         private bool $magicLinkEnabled = false,
         private bool $enrollmentBannerEnabled = true,
         private bool $postLoginEnrollmentEnabled = true,
@@ -44,6 +47,9 @@ final readonly class FrontendConfiguration
         return $this->enableFePasskeys;
     }
 
+    /**
+     * @deprecated has no effect, will be removed in 4.0.0
+     */
     public function getDefaultEnforcementLevel(): string
     {
         return $this->defaultEnforcementLevel;
@@ -59,11 +65,17 @@ final readonly class FrontendConfiguration
         return $this->recoveryCodesEnabled;
     }
 
+    /**
+     * @deprecated has no effect, will be removed in 4.0.0
+     */
     public function getRecoveryCodeCount(): int
     {
         return $this->recoveryCodeCount;
     }
 
+    /**
+     * @deprecated has no effect, will be removed in 4.0.0
+     */
     public function isMagicLinkEnabled(): bool
     {
         return $this->magicLinkEnabled;

@@ -189,6 +189,22 @@ final class FrontendConfigurationTest extends TestCase
     }
 
     #[Test]
+    public function theConstructorKeepsTheOrderOfItsArguments(): void
+    {
+        $config = new FrontendConfiguration(false, 'enforced', 3, true, 5, true, false, true, 7);
+
+        self::assertFalse($config->isEnableFePasskeys());
+        self::assertSame('enforced', $config->getDefaultEnforcementLevel());
+        self::assertSame(3, $config->getMaxPasskeysPerUser());
+        self::assertTrue($config->isRecoveryCodesEnabled());
+        self::assertSame(5, $config->getRecoveryCodeCount());
+        self::assertTrue($config->isMagicLinkEnabled());
+        self::assertFalse($config->isEnrollmentBannerEnabled());
+        self::assertTrue($config->isPostLoginEnrollmentEnabled());
+        self::assertSame(7, $config->getRecoveryVerificationsPerMinute());
+    }
+
+    #[Test]
     public function fromExtensionConfigurationMapsApiSettings(): void
     {
         $extConfApi = $this->createStub(ExtensionConfiguration::class);

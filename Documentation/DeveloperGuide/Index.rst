@@ -74,6 +74,18 @@ This approach ensures the user gets a proper TYPO3 frontend session
 with all middleware (enforcement interstitial, session regeneration)
 applied, rather than a bare eID-only response.
 
+..  _public-api:
+
+Versions and the public API
+===========================
+
+The public API follows semantic versioning: a removal or an incompatible
+change to a public class, method or configuration setting needs a new major
+version.
+
+Constructors of controllers and services that TYPO3 builds are not part of
+the public API. Get these classes from the container.
+
 ..  toctree::
     :maxdepth: 1
     :titlesonly:

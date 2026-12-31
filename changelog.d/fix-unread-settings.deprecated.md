@@ -1,0 +1,1 @@
+- The settings `recoveryCodeCount`, `defaultEnforcementLevel` and `magicLinkEnabled` and their methods `getRecoveryCodeCount()`, `getDefaultEnforcementLevel()` and `isMagicLinkEnabled()` in `FrontendConfiguration` have no effect and will be removed in 4.0.0. A recovery set has 10 codes as before, and the enforcement level is set per site and per group.

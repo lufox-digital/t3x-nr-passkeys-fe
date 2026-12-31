@@ -97,8 +97,8 @@ Grace period tracking
 Grace periods are tracked per user in the ``fe_users`` table via the
 ``passkey_grace_period_start`` column: the unix timestamp of the user's
 first frontend request under ``required`` enforcement without a passkey,
-whatever page it is for. The enrollment interstitial writes it, so it is
-only written while post-login enrollment is enabled (the default). The start is
+whatever page it is for. The enrollment interstitial writes it, also while
+``postLoginEnrollmentEnabled`` is off. The start is
 written once. Changing the enforcement level or the grace period days later
 does not refresh it, and an expired grace period stays expired; an
 administrator starts a new one with :guilabel:`Reset grace period` (see

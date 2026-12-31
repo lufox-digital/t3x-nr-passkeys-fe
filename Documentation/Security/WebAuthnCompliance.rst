@@ -32,8 +32,7 @@ Relying Party configuration
 - **rpId**: Domain-only (no scheme/port). Per-site configurable.
 - **Origin**: Full URL including scheme. Verified against registered
   origins during ceremonies.
-- **User verification**: Configurable (``required`` / ``preferred`` /
-  ``discouraged``). Defaults to ``required``.
+- **User verification**: Always ``required``; not configurable.
 
 Challenge handling
 ------------------

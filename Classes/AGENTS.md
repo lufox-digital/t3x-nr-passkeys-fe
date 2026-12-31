@@ -35,7 +35,7 @@ All classes are under `Netresearch\NrPasskeysFe\` (PSR-4 from `Classes/`).
 Authentication/
   PasskeyFrontendAuthenticationService   -> TYPO3 auth service (priority 80 via ext_localconf)
 Configuration/
-  FrontendConfiguration                  -> Value object for extension + site config
+  FrontendConfiguration                  -> Value object for extension config
 Controller/
   EidDispatcher                          -> Routes eID requests to sub-controllers
   LoginController                        -> Passkey auth (options, verify, recovery)
