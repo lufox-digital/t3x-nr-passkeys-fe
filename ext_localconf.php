@@ -20,7 +20,7 @@ use TYPO3\CMS\Core\Log\Writer\FileWriter;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
-defined('TYPO3') || exit;
+defined('TYPO3') || exit();
 
 // Configure Extbase plugins (required for rendering)
 // These Extbase controllers render Fluid templates; actual WebAuthn logic runs via eID/JavaScript.
